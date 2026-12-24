@@ -5,60 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>САГО — Калькулятор СУГ</title>
 <style>
-:root{--bg:#f4f4f1;--panel:#fff;--ink:#171717;--muted:#777;--line:#deded9;--soft:#ecece8;--accent:#242424;--good:#28664b;--warn:#8b5a18}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
-header{padding:28px 4.5vw 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
-.brand{font-size:13px;letter-spacing:.28em;font-weight:700}.tagline{font-size:10px;letter-spacing:.16em;color:var(--muted);margin-top:8px;text-transform:uppercase}
+:root{color-scheme:dark;--bg:#08090b;--panel:#111317;--panel2:#171a1f;--ink:#f4f5f6;--muted:#9299a3;--line:#2b3038;--soft:#1b2027;--accent:#fff;--good:#a9d6bc;--warn:#e2b66f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,Helvetica,sans-serif}
+header{padding:28px 4.5vw 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;background:#050607}
+.brand{font-size:15px;letter-spacing:.32em;font-weight:800}.tagline{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-top:8px;text-transform:uppercase}
 .header-right{font-size:10px;letter-spacing:.16em;color:var(--muted);text-align:right}
 main{max-width:1440px;margin:0 auto;padding:32px 4.5vw 60px}
 .intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}
-h1{font-size:clamp(28px,4vw,48px);font-weight:500;letter-spacing:-.055em;margin:0}
-.sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:520px}
+h1{font-size:clamp(30px,4.5vw,54px);font-weight:750;letter-spacing:-.06em;margin:0;text-transform:uppercase}
+.sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:560px}
 .layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.8fr);gap:18px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);padding:24px}
-.panel h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 22px;font-weight:700}
+.panel,.full-panel{background:var(--panel);border:1px solid var(--line);padding:24px}
+.panel h2,.full-panel h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 22px;font-weight:800}
 .section-label{font-size:10px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin:22px 0 12px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px}
-.field input,.field select{width:100%;border:1px solid var(--line);background:#fff;border-radius:0;padding:13px 12px;font-size:16px;color:var(--ink);outline:none}
-.field input:focus{border-color:#555}
-.field input[readonly]{background:var(--soft);color:#555}
+.field input,.field select{width:100%;border:1px solid var(--line);background:#090b0e;border-radius:3px;padding:13px 12px;font-size:16px;color:var(--ink);outline:none}
+.field input:focus,.field select:focus{border-color:#e7e9ed;box-shadow:0 0 0 1px #e7e9ed}
+.field input[readonly]{background:var(--soft);color:var(--muted)}
 .unit{font-size:10px;color:var(--muted);margin-top:5px}
 .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
-.result{background:var(--soft);padding:16px;min-height:100px}
+.result{background:var(--panel2);border:1px solid var(--line);padding:16px;min-height:100px}
 .result .k{font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;line-height:1.4}
-.result .v{font-size:clamp(20px,2.4vw,30px);letter-spacing:-.04em;margin-top:12px;font-weight:500;overflow-wrap:anywhere}
+.result .v{font-size:clamp(20px,2.4vw,30px);letter-spacing:-.04em;margin-top:12px;font-weight:650;overflow-wrap:anywhere}
 .result .u{font-size:11px;color:var(--muted);margin-top:3px}
-.delta{padding:15px 16px;border:1px solid var(--line);margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px}
+.delta{padding:15px 16px;border:1px solid var(--line);margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;background:#0b0d10}
 .note{font-size:11px;line-height:1.55;color:var(--muted);margin-top:15px}
 .side-panel{margin-bottom:18px}.side-panel h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 16px}
-.mixbar{height:7px;background:#e6e6e2;display:flex;margin:12px 0 16px}.mixbar span:first-child{background:#242424}.mixbar span:last-child{background:#aaa}
+.mixbar{height:7px;background:#30343b;display:flex;margin:12px 0 16px}.mixbar span:first-child{background:#f4f5f6}.mixbar span:last-child{background:#626a75}
 .mixrow,.moneyrow{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin:11px 0}
-.side-panel .field{margin-top:13px}
-.side-panel .field input{padding:10px;font-size:14px}
+.side-panel .field{margin-top:13px}.side-panel .field input{padding:10px;font-size:14px}
 .money-total{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
-.money-total .big{font-size:30px;letter-spacing:-.05em;margin-top:7px}
+.money-total .big{font-size:32px;letter-spacing:-.05em;margin-top:7px;font-weight:750}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-button{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:12px 16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-button.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+button{border:1px solid #f4f5f6;background:#f4f5f6;color:#08090b;padding:12px 16px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:2px}
+button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
 button:hover{opacity:.82}
-.disclaimer{border-left:2px solid #999;padding-left:12px}
+.disclaimer{border-left:2px solid #858d98;padding-left:12px}
 footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px;letter-spacing:.08em}
-
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin:0 0 18px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px}
 .tab-btn{background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;padding:14px 18px;margin-bottom:-1px}
-.tab-btn.active{color:var(--ink);border-bottom-color:var(--ink)}
+.tab-btn.active{color:var(--ink);border-bottom-color:#fff}
 .tab-panel{display:none}.tab-panel.active{display:block}
-.full-panel{background:var(--panel);border:1px solid var(--line);padding:24px}
 .calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .small-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .small-results .result{min-height:92px}
-.warning{background:#f5f0e7;border-left:3px solid #a47737;padding:13px 15px;font-size:11px;line-height:1.55;color:#5e4b2d;margin-top:14px}
-@media(max-width:850px){.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.small-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.full-panel{padding:18px}.calc-grid,.small-results{grid-template-columns:1fr 1fr}.tab-btn{padding:12px 10px;font-size:10px}}
-
-@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{display:block}.sub{margin-top:12px}.header-right{display:none}}
-@media(max-width:520px){header{padding:22px 20px}main{padding:24px 16px 40px}.panel{padding:18px}.fields,.results{grid-template-columns:1fr 1fr}.result{padding:12px}.result .v{font-size:21px}footer{display:block}footer span{display:block;margin:5px 0}}
+.warning{background:#211b12;border:1px solid #59462a;border-left:3px solid #c18b3d;padding:13px 15px;font-size:11px;line-height:1.55;color:#e5d2b3;margin-top:14px}
+.history{margin-top:18px}.history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:12px}.history-item strong{display:block;font-size:13px;margin-bottom:5px}.history-meta{color:var(--muted);font-size:11px;line-height:1.5}.history-profit{text-align:right;font-size:15px;font-weight:750;white-space:nowrap}.history-empty{color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:850px){.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.small-results{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.intro{display:block}.sub{margin-top:12px}.header-right{display:none}}
+@media(max-width:520px){header{padding:22px 20px}main{padding:24px 16px 40px}.panel,.full-panel{padding:18px}.fields,.results,.calc-grid,.small-results{grid-template-columns:1fr 1fr}.result{padding:12px}.result .v{font-size:21px}footer{display:block}footer span{display:block;margin:5px 0}.tab-btn{padding:12px 10px;font-size:10px}}
+@media print{body{background:#fff;color:#000}.panel,.full-panel,.result{background:#fff;color:#000;border-color:#ccc}button,.tabs{display:none}}
 </style>
 </head>
 <body>
@@ -85,11 +82,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         <div class="field"><label>Температура отгрузки с завода, °C</label><input value="+20" readonly></div>
         <div class="field"><label for="tempIn">Температура при приёмке, °C</label><input id="tempIn" type="number" step="1" value="-30"></div>
       </div>
-      <div class="section-label">Температурная модель</div>
-      <div class="fields">
-        <div class="field"><label for="beta">Коэффициент объёмного расширения, 1/°C</label><input id="beta" type="number" min="0.0001" step="0.00001" value="0.0021"><div class="unit">Оценочный коэффициент смеси; можно корректировать</div></div>
-        <div class="field"><label for="method">Метод пересчёта</label><input id="method" value="Оценочный линейный" readonly></div>
-      </div>
+      
       <div class="section-label">Результаты пересчёта</div>
       <div class="results">
         <div class="result"><div class="k">Объём при отгрузке · +20 °C</div><div class="v" id="vol20">18 181,82</div><div class="u">литров</div></div>
@@ -99,7 +92,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
       </div>
       <div class="delta"><span>Изменение объёма относительно отгрузки</span><strong id="delta">−1 868,82 л (−10,28%)</strong></div>
       <div class="note disclaimer">Масса партии при изменении температуры сохраняется. Меняются плотность и объём. Температурная модель в этой версии является оценочной: для коммерческих взаиморасчётов используйте согласованную нормативную методику, фактическую плотность и поверенные средства измерений.</div>
-      <div class="actions"><button id="save">Сохранить значения</button><button class="secondary" id="reset">Сбросить</button><button class="secondary" onclick="window.print()">Печать / PDF</button></div>
+      <div class="actions"><button id="save">Сохранить расчёт</button><button class="secondary" id="reset">Сбросить</button><button class="secondary" onclick="window.print()">Печать / PDF</button></div>
     </section>
     <aside>
       <section class="panel side-panel">
@@ -109,21 +102,24 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         <div class="mixbar"><span id="propBar" style="width:60%"></span><span id="butBar" style="width:40%"></span></div>
         <div class="mixrow"><span>Состав смеси</span><strong id="mixText">60 / 40</strong></div>
         <div class="mixrow"><span>Сумма компонентов</span><strong id="mixSum">100%</strong></div>
-        <div class="note">Состав справочный и редактируемый. В расчёте объёма используется введённая фактическая плотность при +20 °C и коэффициент температурной модели.</div>
+        <div class="note">Состав справочный и редактируемый. Температурная поправка применяется автоматически как оценочная модель.</div>
       </section>
       <section class="panel side-panel">
         <h3>03 / Экономика поставки</h3>
+        <div class="field"><label for="customerName">Имя заказчика / контактного лица</label><input id="customerName" type="text" maxlength="100" placeholder="Например, Иван Петров"></div>
         <div class="field"><label for="purchase">Цена газа с завода, ₽/т</label><input id="purchase" type="number" min="0" step="100" value="56000"></div>
         <div class="field"><label for="delivery">Доставка заказчику, ₽/т</label><input id="delivery" type="number" min="0" step="100" value="7000"></div>
-        <div class="field"><label for="margin">Твоя маржа, ₽/т</label><input id="margin" type="number" step="100" value="5000"></div>
+        <div class="field"><label for="margin">Прибыль, ₽/т</label><input id="margin" type="number" step="100" value="5000"></div>
         <div class="moneyrow"><span>Себестоимость, ₽/т</span><strong id="costPer">63 000 ₽</strong></div>
         <div class="moneyrow"><span>Цена продажи, ₽/т</span><strong id="salePer">68 000 ₽</strong></div>
                 <div class="money-total">
-          <div class="k">Валовая маржа на партию</div><div class="big" id="totalMargin">50 000 ₽</div>
+          <div class="k">Чистая прибыль на партию*</div><div class="big" id="totalMargin">50 000 ₽</div>
           <div class="moneyrow"><span>Общая себестоимость</span><strong id="totalCost">630 000 ₽</strong></div>
           <div class="moneyrow"><span>Общая стоимость продажи</span><strong id="totalSale">680 000 ₽</strong></div>
+          <div class="note">*Упрощённая модель: прибыль = цена продажи − цена газа − доставка. Налоги и прочие расходы не учитываются.</div>
         </div>
       </section>
+      <section class="panel side-panel history"><h3>04 / Сохранённые расчёты</h3><div id="tradeHistory" class="history-empty">Пока нет сохранённых расчётов.</div><div class="actions"><button class="secondary" id="clearHistory">Очистить журнал</button></div></section>
     </aside>
   </div>
   </div>
@@ -173,13 +169,13 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
 <script>
 const $=id=>document.getElementById(id);
 const consumerIds=['consumerMode','gasFlow','massFlow','usefulPower','naturalGasFlow','lpgHeating','ngHeating','equipmentEfficiency','vaporDensity','liquidDensity','hoursDay','intervalDays','fillLimit','tankVolume','customTank'];
-const ids=['mass','rho20','tempIn','beta','propane','butane','purchase','delivery','margin',...consumerIds];
-const defaults={mass:10,rho20:.550,tempIn:-30,beta:.0021,propane:60,butane:40,purchase:56000,delivery:7000,margin:5000,consumerMode:'vapor',gasFlow:20,massFlow:44,usefulPower:500,naturalGasFlow:50,lpgHeating:10800,ngHeating:8000,equipmentEfficiency:90,vaporDensity:2.2,liquidDensity:550,hoursDay:24,intervalDays:7,fillLimit:85,tankVolume:10,customTank:10};
+const ids=['mass','rho20','tempIn','propane','butane','customerName','purchase','delivery','margin',...consumerIds];
+const defaults={mass:10,rho20:.550,tempIn:-30,propane:60,butane:40,customerName:'',purchase:56000,delivery:7000,margin:5000,consumerMode:'vapor',gasFlow:20,massFlow:44,usefulPower:500,naturalGasFlow:50,lpgHeating:10800,ngHeating:8000,equipmentEfficiency:90,vaporDensity:2.2,liquidDensity:550,hoursDay:24,intervalDays:7,fillLimit:85,tankVolume:10,customTank:10};
 const num=id=>Number($(id).value)||0;
 const fmt=(v,d=2)=>Number(v).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 const rub=v=>fmt(v,0)+' ₽';
 function calc(){
- const m=num('mass'),rho20=num('rho20'),t=num('tempIn'),b=num('beta');
+ const m=num('mass'),rho20=num('rho20'),t=num('tempIn'),b=0.0021;
  const rhoT=rho20/(1+b*(t-20));
  const v20=(rho20>0?m*1000/rho20:0),vT=(rhoT>0?m*1000/rhoT:0);
  $('vol20').textContent=fmt(v20,2);
@@ -197,10 +193,34 @@ function calc(){
  $('totalMargin').textContent=rub(num('margin')*tons);
  $('totalCost').textContent=rub(cost*tons);$('totalSale').textContent=rub(sale*tons);
 }
-ids.forEach(id=>$(id).addEventListener('input',calc));
-$('save').addEventListener('click',()=>{const data={};ids.forEach(id=>data[id]=$(id).value);localStorage.setItem('sagoSugCalc',JSON.stringify(data));$('save').textContent='Сохранено';setTimeout(()=>$('save').textContent='Сохранить значения',1500)});
-$('reset').addEventListener('click',()=>{ids.forEach(id=>$(id).value=defaults[id]);localStorage.removeItem('sagoSugCalc');calc()});
+const TRADE_HISTORY_KEY='sagoTradeHistory';
+const SETTINGS_KEY='sagoSugCalc';
+function persistSettings(){const data={};ids.forEach(id=>data[id]=$(id).value);localStorage.setItem(SETTINGS_KEY,JSON.stringify(data))}
+function readHistory(){try{return JSON.parse(localStorage.getItem(TRADE_HISTORY_KEY)||'[]')}catch(e){return []}}
+function renderHistory(){
+ const list=readHistory(),host=$('tradeHistory');host.textContent='';
+ if(!list.length){host.className='history-empty';host.textContent='Пока нет сохранённых расчётов.';return}
+ host.className='';
+ list.slice().reverse().forEach(item=>{
+  const row=document.createElement('div');row.className='history-item';
+  const info=document.createElement('div');
+  const name=document.createElement('strong');name.textContent=item.name||'Заказчик не указан';
+  const meta=document.createElement('div');meta.className='history-meta';meta.textContent=item.date+' · '+fmt(item.mass,3)+' т · продажа '+rub(item.salePer)+'/т';
+  const profit=document.createElement('div');profit.className='history-profit';profit.textContent=rub(item.profit);
+  info.append(name,meta);row.append(info,profit);host.append(row);
+ });
+}
+ids.forEach(id=>$(id).addEventListener('input',()=>{calc();persistSettings()}));
+$('save').addEventListener('click',()=>{
+ const mass=num('mass'),costPer=num('purchase')+num('delivery'),salePer=costPer+num('margin');
+ const item={name:$('customerName').value.trim(),mass, costPer,salePer,profit:num('margin')*mass,date:new Date().toLocaleString('ru-RU')};
+ const list=readHistory();list.push(item);localStorage.setItem(TRADE_HISTORY_KEY,JSON.stringify(list));persistSettings();renderHistory();
+ $('save').textContent='Расчёт сохранён';setTimeout(()=>$('save').textContent='Сохранить расчёт',1600);
+});
+$('clearHistory').addEventListener('click',()=>{if(confirm('Удалить все сохранённые расчёты?')){localStorage.removeItem(TRADE_HISTORY_KEY);renderHistory()}});
+$('reset').addEventListener('click',()=>{ids.forEach(id=>$(id).value=defaults[id]);localStorage.removeItem(SETTINGS_KEY);calc();persistSettings()});
 try{const saved=JSON.parse(localStorage.getItem('sagoSugCalc')||'null');if(saved)ids.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]})}catch(e){}
+renderHistory();
 $('customTankWrap').style.display=$('tankVolume').value==='custom'?'block':'none';
 
 function updateConsumerMode(){
