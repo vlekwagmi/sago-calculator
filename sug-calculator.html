@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>САГО — Калькулятор СУГ</title>
+<style>
+:root{--bg:#f4f4f1;--panel:#fff;--ink:#171717;--muted:#777;--line:#deded9;--soft:#ecece8;--accent:#242424;--good:#28664b;--warn:#8b5a18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{padding:28px 4.5vw 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.brand{font-size:13px;letter-spacing:.28em;font-weight:700}.tagline{font-size:10px;letter-spacing:.16em;color:var(--muted);margin-top:8px;text-transform:uppercase}
+.header-right{font-size:10px;letter-spacing:.16em;color:var(--muted);text-align:right}
+main{max-width:1440px;margin:0 auto;padding:32px 4.5vw 60px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}
+h1{font-size:clamp(28px,4vw,48px);font-weight:500;letter-spacing:-.055em;margin:0}
+.sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:520px}
+.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);padding:24px}
+.panel h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 22px;font-weight:700}
+.section-label{font-size:10px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin:22px 0 12px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px}
+.field input,.field select{width:100%;border:1px solid var(--line);background:#fff;border-radius:0;padding:13px 12px;font-size:16px;color:var(--ink);outline:none}
+.field input:focus{border-color:#555}
+.field input[readonly]{background:var(--soft);color:#555}
+.unit{font-size:10px;color:var(--muted);margin-top:5px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.result{background:var(--soft);padding:16px;min-height:100px}
+.result .k{font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;line-height:1.4}
+.result .v{font-size:clamp(20px,2.4vw,30px);letter-spacing:-.04em;margin-top:12px;font-weight:500;overflow-wrap:anywhere}
+.result .u{font-size:11px;color:var(--muted);margin-top:3px}
+.delta{padding:15px 16px;border:1px solid var(--line);margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px}
+.note{font-size:11px;line-height:1.55;color:var(--muted);margin-top:15px}
+.side-panel{margin-bottom:18px}.side-panel h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 16px}
+.mixbar{height:7px;background:#e6e6e2;display:flex;margin:12px 0 16px}.mixbar span:first-child{background:#242424}.mixbar span:last-child{background:#aaa}
+.mixrow,.moneyrow{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin:11px 0}
+.side-panel .field{margin-top:13px}
+.side-panel .field input{padding:10px;font-size:14px}
+.money-total{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.money-total .big{font-size:30px;letter-spacing:-.05em;margin-top:7px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+button{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:12px 16px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+button.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+button:hover{opacity:.82}
+.disclaimer{border-left:2px solid #999;padding-left:12px}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:10px;letter-spacing:.08em}
+
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin:0 0 18px}
+.tab-btn{background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;padding:14px 18px;margin-bottom:-1px}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--ink)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.full-panel{background:var(--panel);border:1px solid var(--line);padding:24px}
+.calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.small-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.small-results .result{min-height:92px}
+.warning{background:#f5f0e7;border-left:3px solid #a47737;padding:13px 15px;font-size:11px;line-height:1.55;color:#5e4b2d;margin-top:14px}
+@media(max-width:850px){.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.small-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.full-panel{padding:18px}.calc-grid,.small-results{grid-template-columns:1fr 1fr}.tab-btn{padding:12px 10px;font-size:10px}}
+
+@media(max-width:850px){.layout{grid-template-columns:1fr}.intro{display:block}.sub{margin-top:12px}.header-right{display:none}}
+@media(max-width:520px){header{padding:22px 20px}main{padding:24px 16px 40px}.panel{padding:18px}.fields,.results{grid-template-columns:1fr 1fr}.result{padding:12px}.result .v{font-size:21px}footer{display:block}footer span{display:block;margin:5px 0}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">САГО</div><div class="tagline">Инженерный инструмент · СУГ</div></div>
+  <div class="header-right">MASS / DENSITY / VOLUME<br>COMMERCIAL CALCULATION</div>
+</header>
+<main>
+  <div class="intro">
+    <h1>Калькулятор СУГ</h1>
+    <div class="sub">Пересчёт массы, плотности и объёма при изменении температуры. Расчёт себестоимости поставки и маржи.</div>
+  </div>
+  <nav class="tabs" aria-label="Разделы калькулятора">
+    <button class="tab-btn active" data-tab="trade">Масса / объём / экономика</button>
+    <button class="tab-btn" data-tab="consumer">Расход потребителя</button>
+  </nav>
+  <div class="tab-panel active" id="tab-trade">
+  <div class="layout">
+    <section class="panel">
+      <h2>01 / Параметры поставки</h2>
+      <div class="fields">
+        <div class="field"><label for="mass">Масса партии, т</label><input id="mass" type="number" min="0" step="0.001" value="10"></div>
+        <div class="field"><label for="rho20">Фактическая плотность при +20 °C, кг/л</label><input id="rho20" type="number" min="0.01" step="0.001" value="0.550"><div class="unit">Вводится по паспорту качества партии</div></div>
+        <div class="field"><label>Температура отгрузки с завода, °C</label><input value="+20" readonly></div>
+        <div class="field"><label for="tempIn">Температура при приёмке, °C</label><input id="tempIn" type="number" step="1" value="-30"></div>
+      </div>
+      <div class="section-label">Температурная модель</div>
+      <div class="fields">
+        <div class="field"><label for="beta">Коэффициент объёмного расширения, 1/°C</label><input id="beta" type="number" min="0.0001" step="0.00001" value="0.0021"><div class="unit">Оценочный коэффициент смеси; можно корректировать</div></div>
+        <div class="field"><label for="method">Метод пересчёта</label><input id="method" value="Оценочный линейный" readonly></div>
+      </div>
+      <div class="section-label">Результаты пересчёта</div>
+      <div class="results">
+        <div class="result"><div class="k">Объём при отгрузке · +20 °C</div><div class="v" id="vol20">18 181,82</div><div class="u">литров</div></div>
+        <div class="result"><div class="k">Расчётная плотность при приёмке</div><div class="v" id="rhoIn">0,613</div><div class="u">кг/л</div></div>
+        <div class="result"><div class="k">Объём при приёмке</div><div class="v" id="volIn">16 313,00</div><div class="u">литров</div></div>
+        <div class="result"><div class="k">Объём при приёмке</div><div class="v" id="m3In">16,313</div><div class="u">м³</div></div>
+      </div>
+      <div class="delta"><span>Изменение объёма относительно отгрузки</span><strong id="delta">−1 868,82 л (−10,28%)</strong></div>
+      <div class="note disclaimer">Масса партии при изменении температуры сохраняется. Меняются плотность и объём. Температурная модель в этой версии является оценочной: для коммерческих взаиморасчётов используйте согласованную нормативную методику, фактическую плотность и поверенные средства измерений.</div>
+      <div class="actions"><button id="save">Сохранить значения</button><button class="secondary" id="reset">Сбросить</button><button class="secondary" onclick="window.print()">Печать / PDF</button></div>
+    </section>
+    <aside>
+      <section class="panel side-panel">
+        <h3>02 / Справочник смеси</h3>
+        <div class="field"><label for="propane">Пропан, % по массе</label><input id="propane" type="number" min="0" max="100" step="1" value="60"></div>
+        <div class="field"><label for="butane">Бутан, % по массе</label><input id="butane" type="number" min="0" max="100" step="1" value="40"></div>
+        <div class="mixbar"><span id="propBar" style="width:60%"></span><span id="butBar" style="width:40%"></span></div>
+        <div class="mixrow"><span>Состав смеси</span><strong id="mixText">60 / 40</strong></div>
+        <div class="mixrow"><span>Сумма компонентов</span><strong id="mixSum">100%</strong></div>
+        <div class="note">Состав справочный и редактируемый. В расчёте объёма используется введённая фактическая плотность при +20 °C и коэффициент температурной модели.</div>
+      </section>
+      <section class="panel side-panel">
+        <h3>03 / Экономика поставки</h3>
+        <div class="field"><label for="purchase">Цена газа с завода, ₽/т</label><input id="purchase" type="number" min="0" step="100" value="56000"></div>
+        <div class="field"><label for="delivery">Доставка заказчику, ₽/т</label><input id="delivery" type="number" min="0" step="100" value="7000"></div>
+        <div class="field"><label for="margin">Твоя маржа, ₽/т</label><input id="margin" type="number" step="100" value="5000"></div>
+        <div class="moneyrow"><span>Себестоимость, ₽/т</span><strong id="costPer">63 000 ₽</strong></div>
+        <div class="moneyrow"><span>Цена продажи, ₽/т</span><strong id="salePer">68 000 ₽</strong></div>
+        <div class="moneyrow"><span>Валовая маржа, % от продажи</span><strong id="marginPct">7,35%</strong></div>
+        <div class="money-total">
+          <div class="k">Валовая маржа на партию</div><div class="big" id="totalMargin">50 000 ₽</div>
+          <div class="moneyrow"><span>Общая себестоимость</span><strong id="totalCost">630 000 ₽</strong></div>
+          <div class="moneyrow"><span>Общая стоимость продажи</span><strong id="totalSale">680 000 ₽</strong></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+  </div>
+  <section class="tab-panel" id="tab-consumer">
+    <div class="full-panel">
+      <h2>04 / Расчёт потребления и запаса СУГ</h2>
+      <div class="sub" style="margin:-10px 0 20px">Перевод расхода паровой фазы в массовый расход и потребление жидкой фазы. Предварительный подбор запаса резервуаров по интервалу между заправками.</div>
+      <div class="calc-grid">
+        <div class="field"><label for="gasFlow">Расход паровой фазы, м³/ч</label><input id="gasFlow" type="number" min="0" step="0.1" value="20"></div>
+        <div class="field"><label for="vaporDensity">Плотность паровой фазы, кг/м³</label><input id="vaporDensity" type="number" min="0.01" step="0.01" value="2.2"></div>
+        <div class="field"><label for="liquidDensity">Плотность жидкой фазы, кг/м³</label><input id="liquidDensity" type="number" min="1" step="1" value="550"></div>
+        <div class="field"><label for="hoursDay">Работа потребителя, ч/сутки</label><input id="hoursDay" type="number" min="0" max="24" step="0.5" value="24"></div>
+        <div class="field"><label for="intervalDays">Желаемый интервал заправки, суток</label><input id="intervalDays" type="number" min="1" step="1" value="7"></div>
+        <div class="field"><label for="fillLimit">Допустимое заполнение резервуара, %</label><input id="fillLimit" type="number" min="1" max="100" step="1" value="85"></div>
+        <div class="field"><label for="tankVolume">Объём одного резервуара, м³</label><select id="tankVolume"><option value="5">5 м³</option><option value="10" selected>10 м³</option><option value="20">20 м³</option><option value="25">25 м³</option><option value="50">50 м³</option><option value="custom">Свой объём</option></select></div>
+        <div class="field" id="customTankWrap" style="display:none"><label for="customTank">Свой объём резервуара, м³</label><input id="customTank" type="number" min="0.1" step="0.1" value="10"></div>
+      </div>
+      <div class="section-label">Расчётные показатели</div>
+      <div class="small-results">
+        <div class="result"><div class="k">Массовый расход СУГ</div><div class="v" id="consumerKgH">44,00</div><div class="u">кг/ч · масса СУГ</div></div>
+        <div class="result"><div class="k">Расход жидкой фазы</div><div class="v" id="consumerLiquidH">0,080</div><div class="u">м³/ч</div></div>
+        <div class="result"><div class="k">Жидкая фаза в час</div><div class="v" id="consumerLitresH">80</div><div class="u">л/ч</div></div>
+        <div class="result"><div class="k">Потребление за сутки</div><div class="v" id="consumerDay">1 056</div><div class="u">кг/сутки</div></div>
+        <div class="result"><div class="k">Запас на заданный период</div><div class="v" id="consumerStock">7,392</div><div class="u">тонн</div></div>
+        <div class="result"><div class="k">Жидкий объём на период</div><div class="v" id="consumerLiquidStock">13,440</div><div class="u">м³</div></div>
+      </div>
+      <div class="section-label">Предварительный подбор резервуаров</div>
+      <div class="results">
+        <div class="result"><div class="k">Необходимый геометрический объём</div><div class="v" id="requiredGeom">15,81</div><div class="u">м³</div></div>
+        <div class="result"><div class="k">Количество резервуаров</div><div class="v" id="tankCount">2</div><div class="u" id="tankConfig">по 10 м³</div></div>
+      </div>
+      <div class="delta"><span>Полезный запас выбранной группы резервуаров</span><strong id="usableTankStock">17,00 м³</strong></div>
+      <div class="warning"><strong>Важно: это расчёт запаса, а не подтверждение испарительной способности.</strong> Резервуары должны обеспечивать испарение требуемой массы газа при минимальной расчётной температуре, заданном составе СУГ, уровне заполнения и допустимом давлении. Для расхода 44 кг/ч отдельно проверьте естественное испарение либо предусмотрите испарительную установку. Для рабочего проекта также проверьте допустимое заполнение и требования действующих норм для конкретного типа резервуаров.</div>
+      <div class="actions"><button id="consumerSave">Сохранить параметры потребителя</button><button class="secondary" id="consumerReset">Сбросить параметры</button></div>
+    </div>
+  </section>
+  <footer><span>САГО / КАЛЬКУЛЯТОР СУГ</span><span>ЛОКАЛЬНЫЙ HTML-ИНСТРУМЕНТ · ДАННЫЕ ХРАНЯТСЯ В БРАУЗЕРЕ</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const consumerIds=['gasFlow','vaporDensity','liquidDensity','hoursDay','intervalDays','fillLimit','tankVolume','customTank'];
+const ids=['mass','rho20','tempIn','beta','propane','butane','purchase','delivery','margin',...consumerIds];
+const defaults={mass:10,rho20:.550,tempIn:-30,beta:.0021,propane:60,butane:40,purchase:56000,delivery:7000,margin:5000};
+const num=id=>Number($(id).value)||0;
+const fmt=(v,d=2)=>Number(v).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rub=v=>fmt(v,0)+' ₽';
+function calc(){
+ const m=num('mass'),rho20=num('rho20'),t=num('tempIn'),b=num('beta');
+ const rhoT=rho20/(1+b*(t-20));
+ const v20=(rho20>0?m*1000/rho20:0),vT=(rhoT>0?m*1000/rhoT:0);
+ $('vol20').textContent=fmt(v20,2);
+ $('rhoIn').textContent=fmt(rhoT,4);
+ $('volIn').textContent=fmt(vT,2);
+ $('m3In').textContent=fmt(vT/1000,3);
+ const diff=vT-v20,pct=v20?diff/v20*100:0;
+ $('delta').textContent=(diff<0?'−':'+')+fmt(Math.abs(diff),2)+' л ('+(pct<0?'−':'+')+fmt(Math.abs(pct),2)+'%)';
+ const p=num('propane'),bt=num('butane'),sum=p+bt;
+ $('mixText').textContent=fmt(p,0)+' / '+fmt(bt,0);
+ $('mixSum').textContent=fmt(sum,0)+'%';
+ $('propBar').style.width=(sum?p/sum*100:0)+'%';$('butBar').style.width=(sum?bt/sum*100:0)+'%';
+ const cost=num('purchase')+num('delivery'),sale=cost+num('margin'),tons=m;
+ $('costPer').textContent=rub(cost);$('salePer').textContent=rub(sale);
+ $('marginPct').textContent=(sale?fmt(num('margin')/sale*100,2):'0,00')+'%';
+ $('totalMargin').textContent=rub(num('margin')*tons);
+ $('totalCost').textContent=rub(cost*tons);$('totalSale').textContent=rub(sale*tons);
+}
+ids.forEach(id=>$(id).addEventListener('input',calc));
+$('save').addEventListener('click',()=>{const data={};ids.forEach(id=>data[id]=$(id).value);localStorage.setItem('sagoSugCalc',JSON.stringify(data));$('save').textContent='Сохранено';setTimeout(()=>$('save').textContent='Сохранить значения',1500)});
+$('reset').addEventListener('click',()=>{ids.forEach(id=>$(id).value=defaults[id]);localStorage.removeItem('sagoSugCalc');calc()});
+try{const saved=JSON.parse(localStorage.getItem('sagoSugCalc')||'null');if(saved)ids.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]})}catch(e){}
+
+function calcConsumer(){
+ const flow=num('gasFlow'),rv=num('vaporDensity'),rl=num('liquidDensity');
+ const hours=Math.min(24,Math.max(0,num('hoursDay'))),days=Math.max(0,num('intervalDays'));
+ const fill=Math.min(100,Math.max(1,num('fillLimit')))/100;
+ const kgH=flow*rv,kgDay=kgH*hours,kgPeriod=kgDay*days;
+ const liquidM3H=rl>0?kgH/rl:0,liquidM3Period=rl>0?kgPeriod/rl:0;
+ const geom=fill>0?liquidM3Period/fill:0;
+ const sel=$('tankVolume').value;
+ const oneTank=sel==='custom'?num('customTank'):Number(sel);
+ const count=oneTank>0?Math.ceil(geom/oneTank):0;
+ const usable=count*oneTank*fill;
+ $('consumerKgH').textContent=fmt(kgH,2);
+ $('consumerLiquidH').textContent=fmt(liquidM3H,3);
+ $('consumerLitresH').textContent=fmt(liquidM3H*1000,1);
+ $('consumerDay').textContent=fmt(kgDay,1);
+ $('consumerStock').textContent=fmt(kgPeriod/1000,3);
+ $('consumerLiquidStock').textContent=fmt(liquidM3Period,3);
+ $('requiredGeom').textContent=fmt(geom,2);
+ $('tankCount').textContent=String(count);
+ $('tankConfig').textContent=count+' × '+fmt(oneTank,1)+' м³';
+ $('usableTankStock').textContent=fmt(usable,2)+' м³';
+}
+$('tankVolume').addEventListener('change',()=>{$('customTankWrap').style.display=$('tankVolume').value==='custom'?'block':'none';calcConsumer()});
+consumerIds.forEach(id=>$(id).addEventListener('input',calcConsumer));
+$('consumerSave').addEventListener('click',()=>{const data={};ids.forEach(id=>data[id]=$(id).value);localStorage.setItem('sagoSugCalc',JSON.stringify(data));$('consumerSave').textContent='Сохранено';setTimeout(()=>$('consumerSave').textContent='Сохранить параметры потребителя',1500)});
+$('consumerReset').addEventListener('click',()=>{const d={gasFlow:20,vaporDensity:2.2,liquidDensity:550,hoursDay:24,intervalDays:7,fillLimit:85,tankVolume:10,customTank:10};Object.keys(d).forEach(id=>$(id).value=d[id]);$('customTankWrap').style.display='none';calcConsumer()});
+document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b===btn));
+ document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+btn.dataset.tab));
+}));
+
+calc();calcConsumer();
+</script>
+</body></html>
