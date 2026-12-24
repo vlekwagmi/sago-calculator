@@ -118,8 +118,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         <div class="field"><label for="margin">Твоя маржа, ₽/т</label><input id="margin" type="number" step="100" value="5000"></div>
         <div class="moneyrow"><span>Себестоимость, ₽/т</span><strong id="costPer">63 000 ₽</strong></div>
         <div class="moneyrow"><span>Цена продажи, ₽/т</span><strong id="salePer">68 000 ₽</strong></div>
-        <div class="moneyrow"><span>Валовая маржа, % от продажи</span><strong id="marginPct">7,35%</strong></div>
-        <div class="money-total">
+                <div class="money-total">
           <div class="k">Валовая маржа на партию</div><div class="big" id="totalMargin">50 000 ₽</div>
           <div class="moneyrow"><span>Общая себестоимость</span><strong id="totalCost">630 000 ₽</strong></div>
           <div class="moneyrow"><span>Общая стоимость продажи</span><strong id="totalSale">680 000 ₽</strong></div>
@@ -133,8 +132,15 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
       <h2>04 / Расчёт потребления и запаса СУГ</h2>
       <div class="sub" style="margin:-10px 0 20px">Перевод расхода паровой фазы в массовый расход и потребление жидкой фазы. Предварительный подбор запаса резервуаров по интервалу между заправками.</div>
       <div class="calc-grid">
-        <div class="field"><label for="gasFlow">Расход паровой фазы, м³/ч</label><input id="gasFlow" type="number" min="0" step="0.1" value="20"></div>
-        <div class="field"><label for="vaporDensity">Плотность паровой фазы, кг/м³</label><input id="vaporDensity" type="number" min="0.01" step="0.01" value="2.2"></div>
+        <div class="field"><label for="consumerMode">Исходные данные заказчика</label><select id="consumerMode"><option value="vapor">Расход паровой фазы, м³/ч</option><option value="mass">Массовый расход СУГ, кг/ч</option><option value="power">Полезная мощность оборудования, кВт</option><option value="naturalGas">Расход природного газа, м³/ч</option></select></div>
+        <div class="field" id="gasFlowWrap"><label for="gasFlow">Расход паровой фазы, м³/ч</label><input id="gasFlow" type="number" min="0" step="0.1" value="20"></div>
+        <div class="field" id="massFlowWrap" style="display:none"><label for="massFlow">Массовый расход СУГ, кг/ч</label><input id="massFlow" type="number" min="0" step="0.1" value="44"></div>
+        <div class="field" id="powerWrap" style="display:none"><label for="usefulPower">Полезная мощность оборудования, кВт</label><input id="usefulPower" type="number" min="0" step="1" value="500"></div>
+        <div class="field" id="naturalGasWrap" style="display:none"><label for="naturalGasFlow">Расход природного газа, м³/ч</label><input id="naturalGasFlow" type="number" min="0" step="0.1" value="50"></div>
+        <div class="field" id="lpgHeatWrap" style="display:none"><label for="lpgHeating">Низшая теплота сгорания СУГ, ккал/кг</label><input id="lpgHeating" type="number" min="1" step="10" value="10800"></div>
+        <div class="field" id="ngHeatWrap" style="display:none"><label for="ngHeating">Низшая теплота сгорания природного газа, ккал/м³</label><input id="ngHeating" type="number" min="1" step="50" value="8000"></div>
+        <div class="field" id="efficiencyWrap" style="display:none"><label for="equipmentEfficiency">КПД оборудования, %</label><input id="equipmentEfficiency" type="number" min="1" max="100" step="1" value="90"></div>
+        <div class="field" id="vaporDensityWrap"><label for="vaporDensity">Плотность паровой фазы, кг/м³</label><input id="vaporDensity" type="number" min="0.01" step="0.01" value="2.2"></div>
         <div class="field"><label for="liquidDensity">Плотность жидкой фазы, кг/м³</label><input id="liquidDensity" type="number" min="1" step="1" value="550"></div>
         <div class="field"><label for="hoursDay">Работа потребителя, ч/сутки</label><input id="hoursDay" type="number" min="0" max="24" step="0.5" value="24"></div>
         <div class="field"><label for="intervalDays">Желаемый интервал заправки, суток</label><input id="intervalDays" type="number" min="1" step="1" value="7"></div>
@@ -157,7 +163,8 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         <div class="result"><div class="k">Количество резервуаров</div><div class="v" id="tankCount">2</div><div class="u" id="tankConfig">по 10 м³</div></div>
       </div>
       <div class="delta"><span>Полезный запас выбранной группы резервуаров</span><strong id="usableTankStock">17,00 м³</strong></div>
-      <div class="warning"><strong>Важно: это расчёт запаса, а не подтверждение испарительной способности.</strong> Резервуары должны обеспечивать испарение требуемой массы газа при минимальной расчётной температуре, заданном составе СУГ, уровне заполнения и допустимом давлении. Для расхода 44 кг/ч отдельно проверьте естественное испарение либо предусмотрите испарительную установку. Для рабочего проекта также проверьте допустимое заполнение и требования действующих норм для конкретного типа резервуаров.</div>
+      <div class="note disclaimer" id="consumerBasisNote">Расчётная модель: расход паровой фазы переводится в массу по заданной плотности. Плотности и теплотворность являются исходными параметрами и должны уточняться по составу СУГ, паспорту качества и данным поставщика.</div>
+      <div class="warning"><strong>Важно: это расчёт запаса, а не подтверждение испарительной способности.</strong> Резервуары должны обеспечивать испарение требуемой массы газа при минимальной расчётной температуре, заданном составе СУГ, уровне заполнения и допустимом давлении. Отдельно проверьте естественное испарение либо предусмотрите испарительную установку. Для рабочего проекта также проверьте допустимое заполнение и требования действующих норм для конкретного типа резервуаров.</div>
       <div class="actions"><button id="consumerSave">Сохранить параметры потребителя</button><button class="secondary" id="consumerReset">Сбросить параметры</button></div>
     </div>
   </section>
@@ -165,9 +172,9 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const consumerIds=['gasFlow','vaporDensity','liquidDensity','hoursDay','intervalDays','fillLimit','tankVolume','customTank'];
+const consumerIds=['consumerMode','gasFlow','massFlow','usefulPower','naturalGasFlow','lpgHeating','ngHeating','equipmentEfficiency','vaporDensity','liquidDensity','hoursDay','intervalDays','fillLimit','tankVolume','customTank'];
 const ids=['mass','rho20','tempIn','beta','propane','butane','purchase','delivery','margin',...consumerIds];
-const defaults={mass:10,rho20:.550,tempIn:-30,beta:.0021,propane:60,butane:40,purchase:56000,delivery:7000,margin:5000};
+const defaults={mass:10,rho20:.550,tempIn:-30,beta:.0021,propane:60,butane:40,purchase:56000,delivery:7000,margin:5000,consumerMode:'vapor',gasFlow:20,massFlow:44,usefulPower:500,naturalGasFlow:50,lpgHeating:10800,ngHeating:8000,equipmentEfficiency:90,vaporDensity:2.2,liquidDensity:550,hoursDay:24,intervalDays:7,fillLimit:85,tankVolume:10,customTank:10};
 const num=id=>Number($(id).value)||0;
 const fmt=(v,d=2)=>Number(v).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 const rub=v=>fmt(v,0)+' ₽';
@@ -187,7 +194,6 @@ function calc(){
  $('propBar').style.width=(sum?p/sum*100:0)+'%';$('butBar').style.width=(sum?bt/sum*100:0)+'%';
  const cost=num('purchase')+num('delivery'),sale=cost+num('margin'),tons=m;
  $('costPer').textContent=rub(cost);$('salePer').textContent=rub(sale);
- $('marginPct').textContent=(sale?fmt(num('margin')/sale*100,2):'0,00')+'%';
  $('totalMargin').textContent=rub(num('margin')*tons);
  $('totalCost').textContent=rub(cost*tons);$('totalSale').textContent=rub(sale*tons);
 }
@@ -195,12 +201,38 @@ ids.forEach(id=>$(id).addEventListener('input',calc));
 $('save').addEventListener('click',()=>{const data={};ids.forEach(id=>data[id]=$(id).value);localStorage.setItem('sagoSugCalc',JSON.stringify(data));$('save').textContent='Сохранено';setTimeout(()=>$('save').textContent='Сохранить значения',1500)});
 $('reset').addEventListener('click',()=>{ids.forEach(id=>$(id).value=defaults[id]);localStorage.removeItem('sagoSugCalc');calc()});
 try{const saved=JSON.parse(localStorage.getItem('sagoSugCalc')||'null');if(saved)ids.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]})}catch(e){}
+$('customTankWrap').style.display=$('tankVolume').value==='custom'?'block':'none';
 
+function updateConsumerMode(){
+ const mode=$('consumerMode').value;
+ $('gasFlowWrap').style.display=mode==='vapor'?'block':'none';
+ $('massFlowWrap').style.display=mode==='mass'?'block':'none';
+ $('powerWrap').style.display=mode==='power'?'block':'none';
+ $('naturalGasWrap').style.display=mode==='naturalGas'?'block':'none';
+ $('vaporDensityWrap').style.display=mode==='vapor'?'block':'none';
+ $('lpgHeatWrap').style.display=(mode==='power'||mode==='naturalGas')?'block':'none';
+ $('ngHeatWrap').style.display=mode==='naturalGas'?'block':'none';
+ $('efficiencyWrap').style.display=mode==='power'?'block':'none';
+ const labels={
+  vapor:'Расход паровой фазы переводится в массу по заданной плотности паровой фазы.',
+  mass:'Массовый расход СУГ принимается напрямую, без пересчёта через плотность паровой фазы.',
+  power:'Массовый расход рассчитан по полезной мощности: G = N × 860 / (Qнр СУГ × КПД). КПД учитывается как доля единицы.',
+  naturalGas:'Эквивалент СУГ рассчитан по равенству тепловой энергии: расход природного газа × его теплота сгорания / теплота сгорания СУГ. Предполагается одинаковый КПД оборудования; при разных КПД нужна поправка.'
+ };
+ $('consumerBasisNote').textContent=labels[mode];
+}
 function calcConsumer(){
- const flow=num('gasFlow'),rv=num('vaporDensity'),rl=num('liquidDensity');
+ const mode=$('consumerMode').value;
+ const rv=num('vaporDensity'),rl=num('liquidDensity');
+ const qLpg=num('lpgHeating'),qNg=num('ngHeating'),eff=num('equipmentEfficiency')/100;
+ let kgH=0;
+ if(mode==='vapor') kgH=num('gasFlow')*rv;
+ if(mode==='mass') kgH=num('massFlow');
+ if(mode==='power') kgH=qLpg>0&&eff>0?num('usefulPower')*860/(qLpg*eff):0;
+ if(mode==='naturalGas') kgH=qLpg>0?num('naturalGasFlow')*qNg/qLpg:0;
  const hours=Math.min(24,Math.max(0,num('hoursDay'))),days=Math.max(0,num('intervalDays'));
  const fill=Math.min(100,Math.max(1,num('fillLimit')))/100;
- const kgH=flow*rv,kgDay=kgH*hours,kgPeriod=kgDay*days;
+ const kgDay=kgH*hours,kgPeriod=kgDay*days;
  const liquidM3H=rl>0?kgH/rl:0,liquidM3Period=rl>0?kgPeriod/rl:0;
  const geom=fill>0?liquidM3Period/fill:0;
  const sel=$('tankVolume').value;
@@ -218,15 +250,17 @@ function calcConsumer(){
  $('tankConfig').textContent=count+' × '+fmt(oneTank,1)+' м³';
  $('usableTankStock').textContent=fmt(usable,2)+' м³';
 }
+$('consumerMode').addEventListener('change',()=>{updateConsumerMode();calcConsumer()});
+
 $('tankVolume').addEventListener('change',()=>{$('customTankWrap').style.display=$('tankVolume').value==='custom'?'block':'none';calcConsumer()});
-consumerIds.forEach(id=>$(id).addEventListener('input',calcConsumer));
+consumerIds.filter(id=>id!=='consumerMode'&&id!=='tankVolume').forEach(id=>$(id).addEventListener('input',calcConsumer));
 $('consumerSave').addEventListener('click',()=>{const data={};ids.forEach(id=>data[id]=$(id).value);localStorage.setItem('sagoSugCalc',JSON.stringify(data));$('consumerSave').textContent='Сохранено';setTimeout(()=>$('consumerSave').textContent='Сохранить параметры потребителя',1500)});
-$('consumerReset').addEventListener('click',()=>{const d={gasFlow:20,vaporDensity:2.2,liquidDensity:550,hoursDay:24,intervalDays:7,fillLimit:85,tankVolume:10,customTank:10};Object.keys(d).forEach(id=>$(id).value=d[id]);$('customTankWrap').style.display='none';calcConsumer()});
+$('consumerReset').addEventListener('click',()=>{consumerIds.forEach(id=>$(id).value=defaults[id]);$('customTankWrap').style.display='none';updateConsumerMode();calcConsumer();localStorage.removeItem('sagoSugCalc')});
 document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{
  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b===btn));
  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+btn.dataset.tab));
 }));
 
-calc();calcConsumer();
+calc();updateConsumerMode();calcConsumer();
 </script>
 </body></html>
