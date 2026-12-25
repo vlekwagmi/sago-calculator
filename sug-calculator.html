@@ -16,6 +16,7 @@ main{max-width:1440px;margin:0 auto;padding:32px 4.5vw 60px}
 h1{font-size:clamp(30px,4.5vw,54px);font-weight:750;letter-spacing:-.06em;margin:0;text-transform:uppercase}
 .sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:560px}
 .price-reference{width:205px;margin:-12px 0 16px auto;padding:9px 11px;background:#101216;border:1px solid #252a31;border-radius:2px;font-size:10px;color:var(--muted)}
+.pressure-reference{width:min(100%,310px);margin:14px 0 16px auto}.pressure-reference .reference-line{gap:12px}.pressure-reference .reference-line strong{font-size:10px}.pressure-reference .unit{line-height:1.45}
 .reference-heading{font-size:9px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:#aeb4bd}
 .reference-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0}
 .reference-line strong{font-size:11px;color:var(--ink);font-weight:650;white-space:nowrap}
@@ -92,17 +93,18 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
     <h1>Калькулятор СУГ</h1>
     <div class="sub">Пересчёт массы, плотности и объёма при изменении температуры. Расчёт себестоимости поставки и маржи.</div>
   </div>
-  <aside class="price-reference" aria-label="Справочно: цена за литр по фактической плотности">
-    <div class="reference-heading">Справочно · ₽/л</div>
-    <div class="reference-line"><span>Себестоимость</span><strong id="costPerLiter">—</strong></div>
-    <div class="reference-line"><span>Продажа</span><strong id="salePerLiter">—</strong></div>
-  </aside>
   <nav class="tabs" aria-label="Разделы калькулятора">
     <button class="tab-btn active" data-tab="trade">Масса / объём / экономика</button>
     <button class="tab-btn" data-tab="consumer">Расход потребителя</button>
     <button class="tab-btn" data-tab="pipe">Диаметр трубопровода</button>
   </nav>
   <div class="tab-panel active" id="tab-trade">
+  <aside class="price-reference" aria-label="Справочно: цена за литр по фактической плотности">
+    <div class="reference-heading">Справочно · ₽/л</div>
+    <div class="reference-line"><span>Себестоимость</span><strong id="costPerLiter">—</strong></div>
+    <div class="reference-line"><span>Продажа</span><strong id="salePerLiter">—</strong></div>
+  </aside>
+
   <div class="layout">
     <section class="panel">
       <h2>01 / Параметры поставки</h2>
@@ -228,6 +230,15 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
           <div class="result"><div class="k">Расчётный диаметр · СП</div><div class="v" id="pipeSpD">—</div><div class="u">мм</div></div>
         </div>
       </div>
+
+      <aside class="price-reference pressure-reference" aria-label="Справочно: классификация газопроводов СУГ по рабочему давлению">
+        <div class="reference-heading">Справочно · давление СУГ</div>
+        <div class="reference-line"><span>Низкое</span><strong>≤ 0,005 МПа</strong></div>
+        <div class="reference-line"><span>Среднее</span><strong>&gt; 0,005–0,3 МПа</strong></div>
+        <div class="reference-line"><span>Высокое · II категория</span><strong>&gt; 0,3–0,6 МПа</strong></div>
+        <div class="reference-line"><span>Высокое · I категория</span><strong>&gt; 0,6–1,6 МПа</strong></div>
+        <div class="unit">Классификация по таблице 1 СП 62.13330.2011. Для паровой фазы СУГ ПЭ допускается при давлении до 0,005 МПа включительно и при соблюдении остальных требований.</div>
+      </aside>
 
       <div class="section-label">Сопоставление результатов и подбор типоразмера</div>
       <div class="pipe-status" id="pipeStatus">Заполните исходные данные для нужных методов.</div>
