@@ -15,11 +15,12 @@ main{max-width:1440px;margin:0 auto;padding:32px 4.5vw 60px}
 .intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}
 h1{font-size:clamp(30px,4.5vw,54px);font-weight:750;letter-spacing:-.06em;margin:0;text-transform:uppercase}
 .sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:560px}
-.price-converter{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;align-items:center;margin:-8px 0 24px;padding:14px 16px;background:var(--panel);border:1px solid var(--line)}
-.price-converter .converter-title{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.5}
-.price-converter .converter-value{font-size:20px;font-weight:700;letter-spacing:-.03em;margin-top:5px}
-.price-converter .converter-caption{font-size:10px;color:var(--muted);margin-top:3px}
-@media(max-width:600px){.price-converter{grid-template-columns:1fr 1fr}.price-converter .converter-title{grid-column:1/-1}}
+.price-converter{display:flex;justify-content:flex-end;align-items:center;gap:20px;margin:-16px 0 20px;padding:0;background:transparent;border:0}
+.price-converter .converter-title{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.4}
+.price-converter .converter-value{font-size:13px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.price-converter .converter-caption{font-size:9px;color:var(--muted);margin-top:1px}
+.price-converter>div:first-child{font-size:9px;white-space:nowrap}
+@media(max-width:600px){.price-converter{justify-content:flex-start;gap:14px;flex-wrap:wrap;margin:-10px 0 18px}.price-converter .converter-value{font-size:12px}}
 .layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.8fr);gap:18px;align-items:start}
 .panel,.full-panel{background:var(--panel);border:1px solid var(--line);padding:24px}
 .panel h2,.full-panel h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 22px;font-weight:800}
@@ -81,7 +82,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
   </div>
   <section class="price-converter" aria-label="Пересчёт цены из тонн в литры">
     <div class="converter-title">Пересчёт стоимости<br>₽/т → ₽/л</div>
-    <div><div class="converter-title">Себестоимость</div><div class="converter-value" id="costPerLiter">—</div><div class="converter-caption">по плотности при приёмке</div></div>
+    <div><div class="converter-title">Себестоимость</div><div class="converter-value" id="costPerLiter">—</div><div class="converter-caption">по плотности отгрузки</div></div>
     <div><div class="converter-title">Цена продажи</div><div class="converter-value" id="salePerLiter">—</div><div class="converter-caption">по плотности при приёмке</div></div>
   </section>
   <nav class="tabs" aria-label="Разделы калькулятора">
@@ -207,7 +208,7 @@ function calc(){
  $('costPer').textContent=rub(cost);$('salePer').textContent=rub(sale);
  $('totalMargin').textContent=rub(num('margin')*tons);
  $('totalCost').textContent=rub(cost*tons);$('totalSale').textContent=rub(sale*tons);
- const rhoForLiter=rhoT>0?rhoT:rho20;
+ const rhoForLiter=rho20;
  $('costPerLiter').textContent=fmt(cost*rhoForLiter/1000,2)+' ₽/л';
  $('salePerLiter').textContent=fmt(sale*rhoForLiter/1000,2)+' ₽/л';
 }
