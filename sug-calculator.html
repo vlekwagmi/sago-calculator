@@ -205,7 +205,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         <div class="field"><label for="pipeMaterial">Материал / тип трубы</label><select id="pipeMaterial"><option value="steel-welded">Сталь электросварная · ГОСТ 10704-91</option><option value="steel-hot">Сталь бесшовная горячедеформированная · ГОСТ 8732-78</option><option value="steel-cold">Сталь бесшовная холоднодеформированная · ГОСТ 8734-75</option><option value="pe">Полиэтилен · ГОСТ Р 50838-2009</option></select></div>
         <div class="field"><label for="pipeLength">Длина расчётного участка, м</label><input id="pipeLength" type="number" min="0.1" step="1" placeholder="Введите длину"></div>
         <div class="field"><label for="pipeLoss">Допустимые потери давления на участке</label><input id="pipeLoss" type="number" min="0.000001" step="any" placeholder="Введите потери"><div class="unit" id="pipeLossUnit">Для низкого давления — Па</div></div>
-        <div class="field"><label for="pipePressure">Среднее абсолютное давление участка, МПа</label><input id="pipePressure" type="number" min="0.000001" step="any" placeholder="Для среднего / высокого давления"><div class="unit">Вводить абсолютное давление. Автоматического прибавления атмосферного давления нет.</div></div>
+        <div class="field"><label for="pipePressure">Среднее абсолютное давление участка, МПа</label><input id="pipePressure" type="number" min="0.000001" step="any" placeholder="Для среднего / высокого давления"><div class="unit">Вводить абсолютное давление. Автоматического прибавления атмосферного давления нет.</div></div><div class="field"><label for="pipeWorkingPressure">Рабочее давление газопровода, МПа</label><input id="pipeWorkingPressure" type="number" min="0" step="any" placeholder="Для проверки допуска ПЭ"><div class="unit">Максимальное рабочее давление; для ПЭ-паропровода СУГ — не более 0,005 МПа.</div></div>
         <div class="field"><label for="pipeFlow">Расход газа Q₀, м³/ч</label><input id="pipeFlow" type="number" min="0.000001" step="any" placeholder="При нормальных условиях"></div>
         <div class="field"><label for="pipeDensity">Плотность паровой фазы ρ₀, кг/м³</label><input id="pipeDensity" type="number" min="0.000001" step="any" placeholder="При нормальных условиях"></div>
         <div class="field"><label for="pipeVelocity">Предельная / проверочная скорость, м/с</label><input id="pipeVelocity" type="number" min="0.1" step="0.1" placeholder="Необязательный ориентир"><div class="unit">Справочный ориентир; в формулу СП не входит.</div></div>
@@ -364,7 +364,7 @@ const pipeSteelCatalog={
  'steel-hot':{label:'Бесшовная горячедеформированная · ГОСТ 8732-78',rows:[[57,3.5],[76,4],[89,4],[108,4],[133,4],[159,4.5],[219,6],[273,7],[325,8],[377,9],[426,10],[530,10]]},
  'steel-cold':{label:'Бесшовная холоднодеформированная · ГОСТ 8734-75',rows:[[20,2],[25,2],[32,2.5],[38,2.5],[45,2.5],[57,3],[76,3],[89,3.5],[108,4]]}
 };
-const pipePeSizes=[ [20,2],[25,2.3],[32,3],[40,3.7],[50,4.6],[63,5.8],[75,6.8],[90,8.2],[110,10],[125,11.4],[140,12.7],[160,14.6],[180,16.4],[200,18.2],[225,20.5],[250,22.7],[280,25.4],[315,28.6],[355,32.2],[400,36.3],[450,40.9],[500,45.4],[560,50.8],[630,57.2] ];
+const pipePeSizes=[ [20,2.3],[25,2.3],[32,3.0],[40,3.7],[50,4.6],[63,5.8],[75,6.8],[90,8.2],[110,10.0],[125,11.4],[140,12.7],[160,14.6],[180,16.4],[200,18.2],[225,20.5],[250,22.7],[280,25.4],[315,28.6],[355,32.2],[400,36.4],[450,40.9],[500,45.5],[560,50.9],[630,57.3] ];
 const pipeVal=id=>Number($(id).value);
 function pipeUpdateLimits(){
  const level=$('pipePressureClass').value,low=level==='low';
@@ -377,7 +377,7 @@ function pipeUpdateLimits(){
 }
 function pipeCalc(){
  pipeUpdateLimits();
- const L=pipeVal('pipeLength'),loss=pipeVal('pipeLoss'),Q=pipeVal('pipeFlow'),rho=pipeVal('pipeDensity'),P=pipeVal('pipePressure');
+ const L=pipeVal('pipeLength'),loss=pipeVal('pipeLoss'),Q=pipeVal('pipeFlow'),rho=pipeVal('pipeDensity'),P=pipeVal('pipePressure'),workingP=pipeVal('pipeWorkingPressure');
  const level=$('pipePressureClass').value,phase=$('pipePhase').value,mat=$('pipeMaterial').value;
  const valid=L>0&&loss>0&&Q>0&&rho>0&&(level==='low'||P>0);
  let dSteel=0,dPe=0,delta=0;
@@ -400,9 +400,9 @@ function pipeCalc(){
   tbody.innerHTML='<tr><td colspan="5">Введите исходные данные для расчёта.</td></tr>';return;
  }
  const target=mat==='pe'?dPe:dSteel;
- const peAllowed=phase==='vapor'&&level==='low'&&loss<=0.005;
+ const peAllowed=phase==='vapor'&&level==='low'&&workingP>0&&workingP<=0.005;
  if(mat==='pe'&&!peAllowed){
-  $('pipeStatus').innerHTML='<strong>ПЭ недоступен для выбранных условий.</strong> Для паровой фазы СУГ полиэтилен допускается только при низком давлении до 0,005 МПа включительно; для жидкой фазы и среднего / высокого давления применяйте стальные трубы.';
+  $('pipeStatus').innerHTML='<strong>ПЭ недоступен или не подтверждён для выбранных условий.</strong> Для паровой фазы СУГ полиэтилен допускается только при низком давлении до 0,005 МПа включительно. Укажите рабочее давление не более 0,005 МПа; для жидкой фазы и среднего / высокого давления применяйте стальные трубы.';
   tbody.innerHTML='<tr><td colspan="5">Выберите допустимый материал и условия.</td></tr>';return;
  }
  if(!(target>0)||!Number.isFinite(target)){
@@ -428,7 +428,7 @@ function pipeCalc(){
   tbody.append(tr);
  });
 }
-['pipePhase','pipePressureClass','pipeMaterial','pipeLength','pipeLoss','pipePressure','pipeFlow','pipeDensity','pipeVelocity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
+['pipePhase','pipePressureClass','pipeMaterial','pipeLength','pipeLoss','pipePressure','pipeWorkingPressure','pipeFlow','pipeDensity','pipeVelocity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
 
 calc();updateConsumerMode();calcConsumer();pipeCalc();
 </script>
