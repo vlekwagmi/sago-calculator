@@ -198,13 +198,13 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
   <section class="tab-panel" id="tab-pipe">
     <div class="full-panel">
       <h2>05 / Расчёт диаметра трубопровода паровой фазы СУГ</h2>
-      <div class="sub" style="margin:-10px 0 20px">Два метода расчёта: формула из исходного Excel («Ирина») и предварительный расчёт по СП 42-101-2003. Подбор бесшовной холоднодеформированной трубы по ГОСТ 8734-75.</div>
+      <div class="sub" style="margin:-10px 0 20px">Два метода расчёта: формула из исходного Excel («Ирина») и предварительный расчёт по СП 42-101-2003. Подбор типоразмера для стальной бесшовной холоднодеформированной трубы по ГОСТ 8734-75 или полиэтиленовой трубы.</div>
 
       <div class="section-label">Общие исходные данные</div>
       <div class="pipe-grid">
         <div class="field"><label for="pipeLength">Длина трубопровода, м</label><input id="pipeLength" type="number" min="0.1" step="1" placeholder="Введите длину"></div>
         <div class="field"><label for="pipeFlow">Расход паровой фазы Q₀, м³/ч</label><input id="pipeFlow" type="number" min="0.000001" step="any" placeholder="При нормальных условиях"></div>
-        <div class="result"><div class="k">Материал трубопровода</div><div class="v" style="font-size:18px">Бесшовная</div><div class="u">Холоднодеформированная · ГОСТ 8734-75</div></div>
+        <div class="field"><label for="pipeMaterial">Материал трубопровода</label><select id="pipeMaterial"><option value="steel-cold">Сталь · бесшовная холоднодеформированная ГОСТ 8734-75</option><option value="pe">Полиэтилен · ПЭ</option></select></div>
       </div>
 
       <div class="advanced-settings" style="margin-top:16px">
@@ -238,7 +238,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         </table>
       </div>
       <div class="warning" id="pipeWarning"><strong>Важно.</strong> Подбор типоразмера выполняется по внутреннему диаметру, полученному расчётным методом. Это предварительный геометрический подбор, а не проверка прочности. Применимость метода, давление, толщину стенки, соединения и условия эксплуатации необходимо отдельно проверить для рабочего проекта.</div>
-      <div class="note disclaimer">В таблице приведён используемый в калькуляторе набор типоразмеров ГОСТ 8734-75; перед выпуском рабочей документации сортамент и допустимые сочетания наружного диаметра и толщины стенки необходимо сверить с действующим текстом стандарта и требованиями проекта.</div>
+      <div class="note disclaimer">Для стали используется сортамент бесшовных холоднодеформированных труб ГОСТ 8734-75, для ПЭ — отдельный ряд наружных диаметров и толщин стенки. Перед выпуском рабочей документации сортамент, SDR/PN и нормативную применимость выбранного материала необходимо проверить по проектным условиям.</div>
     </div>
   </section>
 
@@ -375,18 +375,19 @@ document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',
 
 
 const pipeSteelCatalog={
- 'steel-cold':{label:'Бесшовная холоднодеформированная · ГОСТ 8734-75',rows:[[20,2],[25,2],[32,2.5],[38,2.5],[45,2.5],[57,3],[76,3],[89,3.5],[108,4]]}
+ 'steel-cold':{label:'Сталь · бесшовная холоднодеформированная · ГОСТ 8734-75',rows:[[20,2],[25,2],[32,2.5],[38,2.5],[45,2.5],[57,3],[76,3],[89,3.5],[108,4]]},
+ 'pe':{label:'Полиэтиленовая труба · ПЭ',rows:[[20,2.3],[25,2.3],[32,3.0],[40,3.7],[50,4.6],[63,5.8],[75,6.8],[90,8.2],[110,10.0],[125,11.4],[140,12.7],[160,14.6],[180,16.4],[200,18.2],[225,20.5],[250,22.7],[280,25.4],[315,28.6],[355,32.2],[400,36.4],[450,40.9],[500,45.5],[560,50.9],[630,57.3]]}
 };
 const pipeVal=id=>Number($(id).value);
-function pipeSelectSize(required){
+function pipeSelectSize(required,material){
  if(!(required>0)||!Number.isFinite(required))return null;
- const candidates=pipeSteelCatalog['steel-cold'].rows.map(([od,wall])=>({od,wall,id:od-2*wall})).filter(x=>x.id+1e-9>=required).sort((a,b)=>a.id-b.id);
+ const candidates=pipeSteelCatalog[material].rows.map(([od,wall])=>({od,wall,id:od-2*wall})).filter(x=>x.id+1e-9>=required).sort((a,b)=>a.id-b.id);
  return candidates[0]||null;
 }
 function pipeCalc(){
  const L=pipeVal('pipeLength'),Q=pipeVal('pipeFlow'),rho=pipeVal('pipeDensity');
  const loss=pipeVal('pipeLoss'),P=pipeVal('pipePressure');
- const level=$('pipePressureClass').value;
+ const level=$('pipePressureClass').value,material=$('pipeMaterial').value;
  const consumerP=pipeVal('pipeConsumerPressure'),velocity=pipeVal('pipeVelocity');
  let dIrena=0,dSp=0;
  if(Q>0&&consumerP>=0&&velocity>0)dIrena=0.037*Math.sqrt((Q*273)/((consumerP+0.1)*velocity))*1.221*10;
@@ -395,7 +396,7 @@ function pipeCalc(){
  if(validSp){
   const delta=loss/(1.1*L);
   const A=level==='low'?1000000/(162*Math.PI*Math.PI):0.101325/(P*162*Math.PI*Math.PI);
-  const coeff={B:0.022,m:2,m1:5};
+  const coeff=material==='pe'?{B:0.0446,m:1.75,m1:4.75}:{B:0.022,m:2,m1:5};
   dSp=Math.pow((A*coeff.B*rho*Math.pow(Q,coeff.m))/delta,1/coeff.m1)*10;
  }
  $('pipeSpD').textContent=dSp>0&&Number.isFinite(dSp)?fmt(dSp,1):'—';
@@ -405,13 +406,13 @@ function pipeCalc(){
  const rows=[];
  methods.forEach(([name,d])=>{
   if(!(d>0)||!Number.isFinite(d))return;
-  rows.push({name,d,selected:pipeSelectSize(d)});
+  rows.push({name,d,selected:pipeSelectSize(d,material)});
  });
  if(!rows.length){
   $('pipeStatus').innerHTML='<strong>Пока нет результатов для сопоставления.</strong> Заполните данные выбранного метода: для формулы Ирины нужны давление у потребителя и скорость; для СП — длина, расход, потери давления и плотность.';
   tbody.innerHTML='<tr><td colspan="5">Нет рассчитанных диаметров.</td></tr>';
  }else{
-  $('pipeStatus').innerHTML='<strong>Сопоставление:</strong> для каждого метода отдельно показан ближайший типоразмер из выбранного сортамента с внутренним диаметром не меньше расчётного.';
+  $('pipeStatus').innerHTML='<strong>Сопоставление:</strong> для выбранного материала каждый метод подбирает ближайший типоразмер с внутренним диаметром не меньше расчётного. При переключении материала меняется сортамент; в расчёте СП также применяется соответствующая формула для стали или ПЭ.';
   rows.forEach(row=>{
    const tr=document.createElement('tr');
    const vals=[row.name,fmt(row.d,1),row.selected?fmt(row.selected.od,1):'Нет в сортаменте',row.selected?fmt(row.selected.wall,1):'—',row.selected?fmt(row.selected.id,1):'—'];
@@ -420,7 +421,7 @@ function pipeCalc(){
   });
  }
 }
-['pipeLength','pipeFlow','pipeConsumerPressure','pipeVelocity','pipePressureClass','pipeLoss','pipePressure','pipeDensity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
+['pipeLength','pipeFlow','pipeMaterial','pipeConsumerPressure','pipeVelocity','pipePressureClass','pipeLoss','pipePressure','pipeDensity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
 42968
 </script>
 </body></html>
