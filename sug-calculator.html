@@ -210,6 +210,15 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         <div class="field"><label for="pipeDensity">Плотность паровой фазы ρ₀, кг/м³</label><input id="pipeDensity" type="number" min="0.000001" step="any" placeholder="При нормальных условиях"></div>
         
       </div>
+      <div class="advanced-settings" style="margin-top:16px">
+        <div class="section-label" style="margin-top:0">Альтернативный расчёт по формуле из исходного Excel («Ирина»)</div>
+        <div class="sub" style="margin:0 0 14px">Использует тот же расход Q₀ из основных исходных данных, отдельное давление у потребителя и скорость газа. Методика не подтверждена нормативной ссылкой и показывается отдельно от расчёта по СП.</div>
+        <div class="pipe-grid">
+          <div class="field"><label for="pipeConsumerPressure">Требуемое давление у потребителя P, МПа (избыточное)</label><input id="pipeConsumerPressure" type="number" min="0" step="any" placeholder="Введите давление потребителя"><div class="unit">В формуле используется P + 0,1 МПа — приближённое абсолютное давление.</div></div>
+          <div class="field"><label for="pipeVelocity">Скорость газа V, м/с</label><input id="pipeVelocity" type="number" min="0.01" step="any" list="pipeVelocityOptions" placeholder="Например, 7 / 15 / 25"><datalist id="pipeVelocityOptions"><option value="7"><option value="15"><option value="25"></datalist><div class="unit">Можно выбрать 7, 15, 25 м/с или ввести своё значение.</div></div>
+          <div class="result"><div class="k">Диаметр по формуле из Excel</div><div class="v" id="pipeIrenaD">—</div><div class="u">мм</div></div>
+        </div>
+      </div>
       <div class="pipe-results">
         <div class="result"><div class="k">Расчётный внутренний диаметр · сталь</div><div class="v" id="pipeSteelD">—</div><div class="u">мм</div></div>
         <div class="result"><div class="k">Расчётный внутренний диаметр · ПЭ</div><div class="v" id="pipePeD">—</div><div class="u">мм</div></div>
@@ -378,9 +387,15 @@ function pipeUpdateLimits(){
 function pipeCalc(){
  pipeUpdateLimits();
  const L=pipeVal('pipeLength'),loss=pipeVal('pipeLoss'),Q=pipeVal('pipeFlow'),rho=pipeVal('pipeDensity'),P=pipeVal('pipePressure'),workingP=pipeVal('pipeWorkingPressure');
+ const consumerP=pipeVal('pipeConsumerPressure'),velocity=pipeVal('pipeVelocity');
  const level=$('pipePressureClass').value,phase=$('pipePhase').value,mat=$('pipeMaterial').value;
  const valid=L>0&&loss>0&&Q>0&&rho>0&&(level==='low'||P>0);
  let dSteel=0,dPe=0,delta=0;
+ let dIrena=0;
+ if(phase==='vapor'&&Q>0&&consumerP>=0&&velocity>0){
+  dIrena=0.037*Math.sqrt((Q*273)/((consumerP+0.1)*velocity))*1.221*10;
+ }
+ $('pipeIrenaD').textContent=dIrena>0&&Number.isFinite(dIrena)?fmt(dIrena,1):'—';
  if(valid&&phase==='vapor'){
   delta=level==='low'?loss/(1.1*L):loss/(1.1*L);
   const A=level==='low'?1000000/(162*Math.PI*Math.PI):0.101325/(P*162*Math.PI*Math.PI);
@@ -428,7 +443,7 @@ function pipeCalc(){
   tbody.append(tr);
  });
 }
-['pipePhase','pipePressureClass','pipeMaterial','pipeLength','pipeLoss','pipePressure','pipeWorkingPressure','pipeFlow','pipeDensity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
+['pipePhase','pipePressureClass','pipeMaterial','pipeLength','pipeLoss','pipePressure','pipeWorkingPressure','pipeFlow','pipeDensity','pipeConsumerPressure','pipeVelocity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
 
 calc();updateConsumerMode();calcConsumer();pipeCalc();
 </script>
