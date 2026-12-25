@@ -67,6 +67,19 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
 @media(max-width:850px){.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.small-results{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.intro{display:block}.sub{margin-top:12px}.header-right{display:none}}
 @media(max-width:520px){header{padding:22px 20px}main{padding:24px 16px 40px}.panel,.full-panel{padding:18px}.fields,.results,.calc-grid,.small-results{grid-template-columns:1fr 1fr}.result{padding:12px}.result .v{font-size:21px}footer{display:block}footer span{display:block;margin:5px 0}.tab-btn{padding:12px 10px;font-size:10px}}
 @media print{body{background:#fff;color:#000}.panel,.full-panel,.result{background:#fff;color:#000;border-color:#ccc}button,.tabs{display:none}}
+
+.pipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pipe-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.pipe-table-wrap{overflow-x:auto;margin-top:14px}
+.pipe-table{width:100%;border-collapse:collapse;font-size:11px;min-width:650px}
+.pipe-table th,.pipe-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.pipe-table th{color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.06em;font-size:9px}
+.pipe-table tr.selected{background:#20252d}
+.pipe-status{padding:12px 14px;border:1px solid var(--line);background:#0b0d10;margin-top:14px;font-size:11px;line-height:1.55;color:var(--muted)}
+.pipe-status strong{color:var(--ink)}
+@media(max-width:850px){.pipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.pipe-grid,.pipe-results{grid-template-columns:1fr 1fr}.pipe-grid .field:last-child{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -87,6 +100,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
   <nav class="tabs" aria-label="Разделы калькулятора">
     <button class="tab-btn active" data-tab="trade">Масса / объём / экономика</button>
     <button class="tab-btn" data-tab="consumer">Расход потребителя</button>
+    <button class="tab-btn" data-tab="pipe">Диаметр трубопровода</button>
   </nav>
   <div class="tab-panel active" id="tab-trade">
   <div class="layout">
@@ -180,6 +194,39 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
       <div class="actions"><button id="consumerSave">Сохранить параметры потребителя</button><button class="secondary" id="consumerReset">Сбросить параметры</button></div>
     </div>
   </section>
+
+  <section class="tab-panel" id="tab-pipe">
+    <div class="full-panel">
+      <h2>05 / Предварительный расчёт диаметра трубопровода СУГ</h2>
+      <div class="sub" style="margin:-10px 0 20px">Расчёт внутреннего диаметра паропровода по предварительной методике СП 42-101-2003 и геометрический подбор труб по сортаменту. Это не заменяет полный гидравлический и прочностной расчёт.</div>
+      <div class="pipe-grid">
+        <div class="field"><label for="pipePhase">Фаза СУГ</label><select id="pipePhase"><option value="vapor">Паровая</option><option value="liquid">Жидкая</option></select></div>
+        <div class="field"><label for="pipePressureClass">Уровень давления</label><select id="pipePressureClass"><option value="low">Низкое давление</option><option value="medium">Среднее давление</option><option value="high">Высокое давление</option></select></div>
+        <div class="field"><label for="pipeMaterial">Материал / тип трубы</label><select id="pipeMaterial"><option value="steel-welded">Сталь электросварная · ГОСТ 10704-91</option><option value="steel-hot">Сталь бесшовная горячедеформированная · ГОСТ 8732-78</option><option value="steel-cold">Сталь бесшовная холоднодеформированная · ГОСТ 8734-75</option><option value="pe">Полиэтилен · ГОСТ Р 50838-2009</option></select></div>
+        <div class="field"><label for="pipeLength">Длина расчётного участка, м</label><input id="pipeLength" type="number" min="0.1" step="1" placeholder="Введите длину"></div>
+        <div class="field"><label for="pipeLoss">Допустимые потери давления на участке</label><input id="pipeLoss" type="number" min="0.000001" step="any" placeholder="Введите потери"><div class="unit" id="pipeLossUnit">Для низкого давления — Па</div></div>
+        <div class="field"><label for="pipePressure">Среднее абсолютное давление участка, МПа</label><input id="pipePressure" type="number" min="0.000001" step="any" placeholder="Для среднего / высокого давления"><div class="unit">Вводить абсолютное давление. Автоматического прибавления атмосферного давления нет.</div></div>
+        <div class="field"><label for="pipeFlow">Расход газа Q₀, м³/ч</label><input id="pipeFlow" type="number" min="0.000001" step="any" placeholder="При нормальных условиях"></div>
+        <div class="field"><label for="pipeDensity">Плотность паровой фазы ρ₀, кг/м³</label><input id="pipeDensity" type="number" min="0.000001" step="any" placeholder="При нормальных условиях"></div>
+        <div class="field"><label for="pipeVelocity">Предельная / проверочная скорость, м/с</label><input id="pipeVelocity" type="number" min="0.1" step="0.1" placeholder="Необязательный ориентир"><div class="unit">Справочный ориентир; в формулу СП не входит.</div></div>
+      </div>
+      <div class="pipe-results">
+        <div class="result"><div class="k">Расчётный внутренний диаметр · сталь</div><div class="v" id="pipeSteelD">—</div><div class="u">мм</div></div>
+        <div class="result"><div class="k">Расчётный внутренний диаметр · ПЭ</div><div class="v" id="pipePeD">—</div><div class="u">мм</div></div>
+      </div>
+      <div class="section-label">Подбор труб по сортаменту</div>
+      <div class="pipe-status" id="pipeStatus">Введите исходные данные. Для СП 42-101-2003 предусмотрен предварительный расчёт паровой фазы.</div>
+      <div class="pipe-table-wrap">
+        <table class="pipe-table">
+          <thead><tr><th>Труба / стандарт</th><th>Наружный диаметр, мм</th><th>Стенка, мм</th><th>Внутренний диаметр, мм</th><th>Запас прохода, мм</th></tr></thead>
+          <tbody id="pipeTable"><tr><td colspan="5">Ожидание расчёта</td></tr></tbody>
+        </table>
+      </div>
+      <div class="warning" id="pipeWarning"><strong>Инженерное ограничение.</strong> Результат по СП 42-101-2003 — предварительный подбор диаметра. Необходимо отдельно проверить область применимости методики к конкретному объекту СУГ, гидравлические потери с местными сопротивлениями, физические свойства смеси, режим течения, прочность, толщину стенки, коррозионный припуск, соединения и требования проектных норм.</div>
+      <div class="note disclaimer">Для ПЭ-труб в паропроводах СУГ предусмотрено ограничение: только паровая фаза от резервуарной установки и низкое давление в пределах 0,005 МПа включительно. Для жидкой фазы СУГ и среднего / высокого давления полиэтиленовый вариант отключается. Таблица труб является справочным набором типоразмеров для предварительной геометрической оценки; окончательное соответствие стандарту и техническим условиям поставки проверяется по документации изготовителя.</div>
+    </div>
+  </section>
+
   <footer><span>САГО / КАЛЬКУЛЯТОР СУГ</span><span>ЛОКАЛЬНЫЙ HTML-ИНСТРУМЕНТ · ДАННЫЕ ХРАНЯТСЯ В БРАУЗЕРЕ</span></footer>
 </main>
 <script>
@@ -311,6 +358,78 @@ document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',
  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+btn.dataset.tab));
 }));
 
-calc();updateConsumerMode();calcConsumer();
+
+const pipeSteelCatalog={
+ 'steel-welded':{label:'Электросварная · ГОСТ 10704-91 / ГОСТ 10705-80',rows:[[57,3],[76,3],[89,3.5],[108,4],[114,4],[133,4],[159,4.5],[168,4.5],[219,6],[273,7],[325,8],[377,9],[426,9],[530,10]]},
+ 'steel-hot':{label:'Бесшовная горячедеформированная · ГОСТ 8732-78',rows:[[57,3.5],[76,4],[89,4],[108,4],[133,4],[159,4.5],[219,6],[273,7],[325,8],[377,9],[426,10],[530,10]]},
+ 'steel-cold':{label:'Бесшовная холоднодеформированная · ГОСТ 8734-75',rows:[[20,2],[25,2],[32,2.5],[38,2.5],[45,2.5],[57,3],[76,3],[89,3.5],[108,4]]}
+};
+const pipePeSizes=[ [20,2],[25,2.3],[32,3],[40,3.7],[50,4.6],[63,5.8],[75,6.8],[90,8.2],[110,10],[125,11.4],[140,12.7],[160,14.6],[180,16.4],[200,18.2],[225,20.5],[250,22.7],[280,25.4],[315,28.6],[355,32.2],[400,36.3],[450,40.9],[500,45.4],[560,50.8],[630,57.2] ];
+const pipeVal=id=>Number($(id).value);
+function pipeUpdateLimits(){
+ const level=$('pipePressureClass').value,low=level==='low';
+ $('pipeLossUnit').textContent=low?'Для низкого давления — Па':'Для среднего / высокого давления — МПа';
+ $('pipeLoss').placeholder=low?'Например, 300 Па':'Например, 0,0015 МПа';
+ const peAllowed=$('pipePhase').value==='vapor'&&low;
+ const peOption=$('pipeMaterial').querySelector('option[value="pe"]');
+ peOption.disabled=!peAllowed;
+ if(!peAllowed&&$('pipeMaterial').value==='pe')$('pipeMaterial').value='steel-welded';
+}
+function pipeCalc(){
+ pipeUpdateLimits();
+ const L=pipeVal('pipeLength'),loss=pipeVal('pipeLoss'),Q=pipeVal('pipeFlow'),rho=pipeVal('pipeDensity'),P=pipeVal('pipePressure');
+ const level=$('pipePressureClass').value,phase=$('pipePhase').value,mat=$('pipeMaterial').value;
+ const valid=L>0&&loss>0&&Q>0&&rho>0&&(level==='low'||P>0);
+ let dSteel=0,dPe=0,delta=0;
+ if(valid&&phase==='vapor'){
+  delta=level==='low'?loss/(1.1*L):loss/(1.1*L);
+  const A=level==='low'?1000000/(162*Math.PI*Math.PI):0.101325/(P*162*Math.PI*Math.PI);
+  const calcD=(B,m,m1)=>Math.pow((A*B*rho*Math.pow(Q,m))/delta,1/m1)*10;
+  dSteel=calcD(.022,2,5);
+  dPe=calcD(.0446,1.75,4.75);
+ }
+ $('pipeSteelD').textContent=dSteel>0&&Number.isFinite(dSteel)?fmt(dSteel,1):'—';
+ $('pipePeD').textContent=dPe>0&&Number.isFinite(dPe)?fmt(dPe,1):'—';
+ const tbody=$('pipeTable');tbody.textContent='';
+ if(phase==='liquid'){
+  $('pipeStatus').innerHTML='<strong>Методика не применяется.</strong> Формулы предварительного диаметра из СП 42-101-2003 в этом калькуляторе предназначены для газовой (паровой) фазы. Для жидкой фазы СУГ нужен отдельный гидравлический расчёт.';
+  tbody.innerHTML='<tr><td colspan="5">Подбор не выполняется для жидкой фазы.</td></tr>';return;
+ }
+ if(!valid){
+  $('pipeStatus').innerHTML='<strong>Недостаточно исходных данных.</strong> Заполните длину, допустимые потери, расход Q₀ и плотность ρ₀. Для среднего / высокого давления дополнительно укажите среднее абсолютное давление участка.';
+  tbody.innerHTML='<tr><td colspan="5">Введите исходные данные для расчёта.</td></tr>';return;
+ }
+ const target=mat==='pe'?dPe:dSteel;
+ const peAllowed=phase==='vapor'&&level==='low'&&loss<=0.005;
+ if(mat==='pe'&&!peAllowed){
+  $('pipeStatus').innerHTML='<strong>ПЭ недоступен для выбранных условий.</strong> Для паровой фазы СУГ полиэтилен допускается только при низком давлении до 0,005 МПа включительно; для жидкой фазы и среднего / высокого давления применяйте стальные трубы.';
+  tbody.innerHTML='<tr><td colspan="5">Выберите допустимый материал и условия.</td></tr>';return;
+ }
+ if(!(target>0)||!Number.isFinite(target)){
+  $('pipeStatus').textContent='Не удалось получить конечное значение диаметра. Проверьте единицы измерения и исходные данные.';
+  tbody.innerHTML='<tr><td colspan="5">Нет результата.</td></tr>';return;
+ }
+ let candidates=[];
+ if(mat==='pe'){
+  pipePeSizes.forEach(([od,wall])=>{const id=od-2*wall;if(id+1e-9>=target)candidates.push({label:'ПЭ SDR 11 · ГОСТ Р 50838-2009',od,wall,id})});
+ }else{
+  const c=pipeSteelCatalog[mat];
+  c.rows.forEach(([od,wall])=>{const id=od-2*wall;if(id+1e-9>=target)candidates.push({label:c.label,od,wall,id})});
+ }
+ candidates.sort((a,b)=>a.id-b.id);
+ if(!candidates.length){
+  $('pipeStatus').innerHTML='<strong>Подходящий типоразмер в справочном наборе не найден.</strong> Увеличьте диапазон сортамента или проверьте исходные данные. Не следует выбирать ближайшую меньшую трубу.';
+  tbody.innerHTML='<tr><td colspan="5">Нет подходящих типоразмеров.</td></tr>';return;
+ }
+ $('pipeStatus').innerHTML='<strong>Расчётный внутренний диаметр:</strong> '+fmt(target,1)+' мм. Ниже показаны трубы с внутренним диаметром не меньше расчётного. Выделен ближайший по проходу вариант. Подбор геометрический, не проверка прочности.';
+ candidates.forEach((c,i)=>{
+  const tr=document.createElement('tr');if(i===0)tr.className='selected';
+  [c.label,fmt(c.od,1),fmt(c.wall,1),fmt(c.id,1),fmt(c.id-target,1)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+  tbody.append(tr);
+ });
+}
+['pipePhase','pipePressureClass','pipeMaterial','pipeLength','pipeLoss','pipePressure','pipeFlow','pipeDensity','pipeVelocity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
+
+calc();updateConsumerMode();calcConsumer();pipeCalc();
 </script>
 </body></html>
