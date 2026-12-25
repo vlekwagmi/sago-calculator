@@ -208,7 +208,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         <div class="field"><label for="pipePressure">Среднее абсолютное давление участка, МПа</label><input id="pipePressure" type="number" min="0.000001" step="any" placeholder="Для среднего / высокого давления"><div class="unit">Вводить абсолютное давление. Автоматического прибавления атмосферного давления нет.</div></div><div class="field"><label for="pipeWorkingPressure">Рабочее давление газопровода, МПа</label><input id="pipeWorkingPressure" type="number" min="0" step="any" placeholder="Для проверки допуска ПЭ"><div class="unit">Максимальное рабочее давление; для ПЭ-паропровода СУГ — не более 0,005 МПа.</div></div>
         <div class="field"><label for="pipeFlow">Расход газа Q₀, м³/ч</label><input id="pipeFlow" type="number" min="0.000001" step="any" placeholder="При нормальных условиях"></div>
         <div class="field"><label for="pipeDensity">Плотность паровой фазы ρ₀, кг/м³</label><input id="pipeDensity" type="number" min="0.000001" step="any" placeholder="При нормальных условиях"></div>
-        <div class="field"><label for="pipeVelocity">Предельная / проверочная скорость, м/с</label><input id="pipeVelocity" type="number" min="0.1" step="0.1" placeholder="Необязательный ориентир"><div class="unit">Справочный ориентир; в формулу СП не входит.</div></div>
+        
       </div>
       <div class="pipe-results">
         <div class="result"><div class="k">Расчётный внутренний диаметр · сталь</div><div class="v" id="pipeSteelD">—</div><div class="u">мм</div></div>
@@ -428,7 +428,7 @@ function pipeCalc(){
   tbody.append(tr);
  });
 }
-['pipePhase','pipePressureClass','pipeMaterial','pipeLength','pipeLoss','pipePressure','pipeWorkingPressure','pipeFlow','pipeDensity','pipeVelocity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
+['pipePhase','pipePressureClass','pipeMaterial','pipeLength','pipeLoss','pipePressure','pipeWorkingPressure','pipeFlow','pipeDensity'].forEach(id=>$(id).addEventListener('input',pipeCalc));
 
 calc();updateConsumerMode();calcConsumer();pipeCalc();
 </script>
