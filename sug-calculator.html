@@ -16,7 +16,7 @@ main{max-width:1440px;margin:0 auto;padding:32px 4.5vw 60px}
 h1{font-size:clamp(30px,4.5vw,54px);font-weight:750;letter-spacing:-.06em;margin:0;text-transform:uppercase}
 .sub{color:var(--muted);font-size:13px;line-height:1.6;max-width:560px}
 .price-reference{width:205px;margin:-12px 0 16px auto;padding:9px 11px;background:#101216;border:1px solid #252a31;border-radius:2px;font-size:10px;color:var(--muted)}
-.pressure-reference{width:min(100%,310px);margin:14px 0 16px auto}.pressure-reference .reference-line{gap:12px}.pressure-reference .reference-line strong{font-size:10px}.pressure-reference .unit{line-height:1.45}
+.pressure-reference{display:block;width:min(100%,360px);margin:12px 0 20px auto;padding:12px 14px;background:#101216;border:1px solid #3a424d}.pressure-reference .reference-heading{font-size:10px}.pressure-reference .reference-line{gap:12px;padding:5px 0}.pressure-reference .reference-line strong{font-size:11px}.pressure-reference .unit{line-height:1.5;margin-top:8px}
 .reference-heading{font-size:9px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:#aeb4bd}
 .reference-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:3px 0}
 .reference-line strong{font-size:11px;color:var(--ink);font-weight:650;white-space:nowrap}
@@ -202,6 +202,16 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
       <h2>05 / Расчёт диаметра трубопровода паровой фазы СУГ</h2>
       <div class="sub" style="margin:-10px 0 20px">Два метода расчёта: формула из исходного Excel («Ирина») и предварительный расчёт по СП 42-101-2003. Подбор типоразмера для стальной бесшовной холоднодеформированной трубы по ГОСТ 8734-75 или полиэтиленовой трубы.</div>
 
+      <aside class="price-reference pressure-reference" aria-label="Справочно: классификация газопроводов СУГ по рабочему давлению">
+        <div class="reference-heading">Справочно · давление СУГ</div>
+        <div class="reference-line"><span>Низкое</span><strong>≤ 0,005 МПа</strong></div>
+        <div class="reference-line"><span>Среднее</span><strong>&gt; 0,005–0,3 МПа</strong></div>
+        <div class="reference-line"><span>Высокое · II категория</span><strong>&gt; 0,3–0,6 МПа</strong></div>
+        <div class="reference-line"><span>Высокое · I категория</span><strong>&gt; 0,6–1,6 МПа</strong></div>
+        <div class="unit">Классификация по таблице 1 СП 62.13330.2011. Для паровой фазы СУГ ПЭ допускается при давлении до 0,005 МПа включительно и при соблюдении остальных требований.</div>
+      </aside>
+
+
       <div class="section-label">Общие исходные данные</div>
       <div class="pipe-grid">
         <div class="field"><label for="pipeLength">Длина трубопровода, м</label><input id="pipeLength" type="number" min="0.1" step="1" placeholder="Введите длину"></div>
@@ -231,14 +241,6 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
         </div>
       </div>
 
-      <aside class="price-reference pressure-reference" aria-label="Справочно: классификация газопроводов СУГ по рабочему давлению">
-        <div class="reference-heading">Справочно · давление СУГ</div>
-        <div class="reference-line"><span>Низкое</span><strong>≤ 0,005 МПа</strong></div>
-        <div class="reference-line"><span>Среднее</span><strong>&gt; 0,005–0,3 МПа</strong></div>
-        <div class="reference-line"><span>Высокое · II категория</span><strong>&gt; 0,3–0,6 МПа</strong></div>
-        <div class="reference-line"><span>Высокое · I категория</span><strong>&gt; 0,6–1,6 МПа</strong></div>
-        <div class="unit">Классификация по таблице 1 СП 62.13330.2011. Для паровой фазы СУГ ПЭ допускается при давлении до 0,005 МПа включительно и при соблюдении остальных требований.</div>
-      </aside>
 
       <div class="section-label">Сопоставление результатов и подбор типоразмера</div>
       <div class="pipe-status" id="pipeStatus">Заполните исходные данные для нужных методов.</div>
