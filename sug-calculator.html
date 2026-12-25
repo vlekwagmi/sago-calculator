@@ -52,6 +52,12 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
 .small-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .small-results .result{min-height:92px}
 .warning{background:#211b12;border:1px solid #59462a;border-left:3px solid #c18b3d;padding:13px 15px;font-size:11px;line-height:1.55;color:#e5d2b3;margin-top:14px}
+.advanced-settings{grid-column:1/-1;border:1px solid var(--line);background:#0b0d10;padding:14px 16px;margin-top:4px}
+.advanced-settings summary{cursor:pointer;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;list-style:none}
+.advanced-settings summary::-webkit-details-marker{display:none}
+.advanced-settings summary:after{content:"＋";float:right;color:var(--ink)}
+.advanced-settings[open] summary:after{content:"−"}
+.advanced-grid{margin-top:16px}
 .history{margin-top:18px}.history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:12px}.history-item strong{display:block;font-size:13px;margin-bottom:5px}.history-meta{color:var(--muted);font-size:11px;line-height:1.5}.history-profit{text-align:right;font-size:15px;font-weight:750;white-space:nowrap}.history-empty{color:var(--muted);font-size:12px;line-height:1.6}
 @media(max-width:850px){.calc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.small-results{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}.intro{display:block}.sub{margin-top:12px}.header-right{display:none}}
 @media(max-width:520px){header{padding:22px 20px}main{padding:24px 16px 40px}.panel,.full-panel{padding:18px}.fields,.results,.calc-grid,.small-results{grid-template-columns:1fr 1fr}.result{padding:12px}.result .v{font-size:21px}footer{display:block}footer span{display:block;margin:5px 0}.tab-btn{padding:12px 10px;font-size:10px}}
@@ -86,9 +92,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
       <div class="section-label">Результаты пересчёта</div>
       <div class="results">
         <div class="result"><div class="k">Объём при отгрузке · +20 °C</div><div class="v" id="vol20">18 181,82</div><div class="u">литров</div></div>
-        <div class="result"><div class="k">Расчётная плотность при приёмке</div><div class="v" id="rhoIn">0,613</div><div class="u">кг/л</div></div>
-        <div class="result"><div class="k">Объём при приёмке</div><div class="v" id="volIn">16 313,00</div><div class="u">литров</div></div>
-        <div class="result"><div class="k">Объём при приёмке</div><div class="v" id="m3In">16,313</div><div class="u">м³</div></div>
+        <div class="result"><div class="k">Объём при приёмке</div><div class="v" id="volIn">16 313,00</div><div class="u">литров</div><div class="u" style="font-size:12px;margin-top:10px">Плотность при приёмке: <strong id="rhoIn">0,613 кг/л</strong></div></div>
       </div>
       <div class="delta"><span>Изменение объёма относительно отгрузки</span><strong id="delta">−1 868,82 л (−10,28%)</strong></div>
       <div class="note disclaimer">Масса партии при изменении температуры сохраняется. Меняются плотность и объём. Температурная модель в этой версии является оценочной: для коммерческих взаиморасчётов используйте согласованную нормативную методику, фактическую плотность и поверенные средства измерений.</div>
@@ -119,7 +123,7 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
           <div class="note">*Упрощённая модель: прибыль = цена продажи − цена газа − доставка. Налоги и прочие расходы не учитываются.</div>
         </div>
       </section>
-      <section class="panel side-panel history"><h3>04 / Сохранённые расчёты</h3><div id="tradeHistory" class="history-empty">Пока нет сохранённых расчётов.</div><div class="actions"><button class="secondary" id="clearHistory">Очистить журнал</button></div></section>
+      <section class="panel side-panel history"><h3>04 / Сохранённые расчёты</h3><div id="tradeHistory" class="history-empty">Пока нет сохранённых расчётов.</div><div class="actions"><button id="exportExcel">Выгрузить в Excel</button><button class="secondary" id="clearHistory">Очистить журнал</button></div></section>
     </aside>
   </div>
   </div>
@@ -129,18 +133,20 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
       <div class="sub" style="margin:-10px 0 20px">Перевод расхода паровой фазы в массовый расход и потребление жидкой фазы. Предварительный подбор запаса резервуаров по интервалу между заправками.</div>
       <div class="calc-grid">
         <div class="field"><label for="consumerMode">Исходные данные заказчика</label><select id="consumerMode"><option value="vapor">Расход паровой фазы, м³/ч</option><option value="mass">Массовый расход СУГ, кг/ч</option><option value="power">Полезная мощность оборудования, кВт</option><option value="naturalGas">Расход природного газа, м³/ч</option></select></div>
-        <div class="field" id="gasFlowWrap"><label for="gasFlow">Расход паровой фазы, м³/ч</label><input id="gasFlow" type="number" min="0" step="0.1" value="20"></div>
+        <div class="field" id="gasFlowWrap"><label for="gasFlow">Расход паровой фазы СУГ, м³/ч</label><input id="gasFlow" type="number" min="0" step="0.1" value="20"></div>
         <div class="field" id="massFlowWrap" style="display:none"><label for="massFlow">Массовый расход СУГ, кг/ч</label><input id="massFlow" type="number" min="0" step="0.1" value="44"></div>
         <div class="field" id="powerWrap" style="display:none"><label for="usefulPower">Полезная мощность оборудования, кВт</label><input id="usefulPower" type="number" min="0" step="1" value="500"></div>
         <div class="field" id="naturalGasWrap" style="display:none"><label for="naturalGasFlow">Расход природного газа, м³/ч</label><input id="naturalGasFlow" type="number" min="0" step="0.1" value="50"></div>
-        <div class="field" id="lpgHeatWrap" style="display:none"><label for="lpgHeating">Низшая теплота сгорания СУГ, ккал/кг</label><input id="lpgHeating" type="number" min="1" step="10" value="10800"></div>
-        <div class="field" id="ngHeatWrap" style="display:none"><label for="ngHeating">Низшая теплота сгорания природного газа, ккал/м³</label><input id="ngHeating" type="number" min="1" step="50" value="8000"></div>
         <div class="field" id="efficiencyWrap" style="display:none"><label for="equipmentEfficiency">КПД оборудования, %</label><input id="equipmentEfficiency" type="number" min="1" max="100" step="1" value="90"></div>
+<details class="advanced-settings"><summary>Дополнительные параметры расчёта</summary><div class="calc-grid advanced-grid">
         <div class="field" id="vaporDensityWrap"><label for="vaporDensity">Плотность паровой фазы, кг/м³</label><input id="vaporDensity" type="number" min="0.01" step="0.01" value="2.2"></div>
         <div class="field"><label for="liquidDensity">Плотность жидкой фазы, кг/м³</label><input id="liquidDensity" type="number" min="1" step="1" value="550"></div>
+        <div class="field" id="lpgHeatWrap"><label for="lpgHeating">Низшая теплота сгорания СУГ, ккал/кг</label><input id="lpgHeating" type="number" min="1" step="10" value="10800"></div>
+        <div class="field" id="ngHeatWrap"><label for="ngHeating">Низшая теплота сгорания природного газа, ккал/м³</label><input id="ngHeating" type="number" min="1" step="50" value="8000"></div>
+        <div class="field"><label for="fillLimit">Допустимое заполнение резервуара, %</label><input id="fillLimit" type="number" min="1" max="100" step="1" value="85"></div>
+      </div></details>
         <div class="field"><label for="hoursDay">Работа потребителя, ч/сутки</label><input id="hoursDay" type="number" min="0" max="24" step="0.5" value="24"></div>
         <div class="field"><label for="intervalDays">Желаемый интервал заправки, суток</label><input id="intervalDays" type="number" min="1" step="1" value="7"></div>
-        <div class="field"><label for="fillLimit">Допустимое заполнение резервуара, %</label><input id="fillLimit" type="number" min="1" max="100" step="1" value="85"></div>
         <div class="field"><label for="tankVolume">Объём одного резервуара, м³</label><select id="tankVolume"><option value="5">5 м³</option><option value="10" selected>10 м³</option><option value="20">20 м³</option><option value="25">25 м³</option><option value="50">50 м³</option><option value="custom">Свой объём</option></select></div>
         <div class="field" id="customTankWrap" style="display:none"><label for="customTank">Свой объём резервуара, м³</label><input id="customTank" type="number" min="0.1" step="0.1" value="10"></div>
       </div>
@@ -148,7 +154,6 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;display
       <div class="small-results">
         <div class="result"><div class="k">Массовый расход СУГ</div><div class="v" id="consumerKgH">44,00</div><div class="u">кг/ч · масса СУГ</div></div>
         <div class="result"><div class="k">Расход жидкой фазы</div><div class="v" id="consumerLiquidH">0,080</div><div class="u">м³/ч</div></div>
-        <div class="result"><div class="k">Жидкая фаза в час</div><div class="v" id="consumerLitresH">80</div><div class="u">л/ч</div></div>
         <div class="result"><div class="k">Потребление за сутки</div><div class="v" id="consumerDay">1 056</div><div class="u">кг/сутки</div></div>
         <div class="result"><div class="k">Запас на заданный период</div><div class="v" id="consumerStock">7,392</div><div class="u">тонн</div></div>
         <div class="result"><div class="k">Жидкий объём на период</div><div class="v" id="consumerLiquidStock">13,440</div><div class="u">м³</div></div>
@@ -179,9 +184,8 @@ function calc(){
  const rhoT=rho20/(1+b*(t-20));
  const v20=(rho20>0?m*1000/rho20:0),vT=(rhoT>0?m*1000/rhoT:0);
  $('vol20').textContent=fmt(v20,2);
- $('rhoIn').textContent=fmt(rhoT,4);
+ $('rhoIn').textContent=fmt(rhoT,4)+' кг/л';
  $('volIn').textContent=fmt(vT,2);
- $('m3In').textContent=fmt(vT/1000,3);
  const diff=vT-v20,pct=v20?diff/v20*100:0;
  $('delta').textContent=(diff<0?'−':'+')+fmt(Math.abs(diff),2)+' л ('+(pct<0?'−':'+')+fmt(Math.abs(pct),2)+'%)';
  const p=num('propane'),bt=num('butane'),sum=p+bt;
@@ -216,6 +220,16 @@ $('save').addEventListener('click',()=>{
  const item={name:$('customerName').value.trim(),mass, costPer,salePer,profit:num('margin')*mass,date:new Date().toLocaleString('ru-RU')};
  const list=readHistory();list.push(item);localStorage.setItem(TRADE_HISTORY_KEY,JSON.stringify(list));persistSettings();renderHistory();
  $('save').textContent='Расчёт сохранён';setTimeout(()=>$('save').textContent='Сохранить расчёт',1600);
+});
+$('exportExcel').addEventListener('click',()=>{
+ const rows=readHistory();
+ if(!rows.length){alert('Журнал пуст. Сначала сохраните хотя бы один расчёт.');return}
+ const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const cell=(v,type='String')=>'<Cell><Data ss:Type="'+type+'">'+esc(v)+'</Data></Cell>';
+ const header=['Дата','Заказчик','Масса партии, т','Себестоимость, ₽/т','Продажа, ₽/т','Прибыль, ₽'];
+ const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Расчёты САГО"><Table><Row>'+header.map(x=>cell(x)).join('')+'</Row>'+rows.map(x=>'<Row>'+[cell(x.date),cell(x.name||''),cell(x.mass,'Number'),cell(x.costPer,'Number'),cell(x.salePer,'Number'),cell(x.profit,'Number')].join('')+'</Row>').join('')+'</Table></Worksheet></Workbook>';
+ const blob=new Blob(['\ufeff'+xml],{type:'application/vnd.ms-excel;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SAGO_расчёты_поставок.xls';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 });
 $('clearHistory').addEventListener('click',()=>{if(confirm('Удалить все сохранённые расчёты?')){localStorage.removeItem(TRADE_HISTORY_KEY);renderHistory()}});
 $('reset').addEventListener('click',()=>{ids.forEach(id=>$(id).value=defaults[id]);localStorage.removeItem(SETTINGS_KEY);calc();persistSettings()});
@@ -261,7 +275,6 @@ function calcConsumer(){
  const usable=count*oneTank*fill;
  $('consumerKgH').textContent=fmt(kgH,2);
  $('consumerLiquidH').textContent=fmt(liquidM3H,3);
- $('consumerLitresH').textContent=fmt(liquidM3H*1000,1);
  $('consumerDay').textContent=fmt(kgDay,1);
  $('consumerStock').textContent=fmt(kgPeriod/1000,3);
  $('consumerLiquidStock').textContent=fmt(liquidM3Period,3);
